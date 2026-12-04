@@ -1,0 +1,2282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Analizando el Éxito: De la Idea al Modelo Predictivo — Cazadores de Productos Ganadores</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --bg-main: #FFF9FB;
+      --bg-soft: #FDF2F8;
+      --bg-lilac: #F5F0FF;
+      --pink-pastel: #FCE7F3;
+      --pink-mid: #EC4899;
+      --lilac-pastel: #E9D5FF;
+      --lilac-mid: #9333EA;
+      --purple-deep: #3B0764;
+      --purple-royal: #581C87;
+      --rose-gold: #B76E79;
+      --rose-gold-light: #E8B4B8;
+      --hero-grad: linear-gradient(135deg, #2E1065 0%, #581C87 48%, #9D174D 100%);
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text-main: #2D1B3D;
+      --text-muted: #6B527A;
+      --border-soft: rgba(183, 110, 121, 0.22);
+      --shadow-soft: 0 12px 32px rgba(88, 28, 135, 0.08);
+      --sidebar-w: 268px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; font-size: 16px; }
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-main);
+      background-image:
+        radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.12), transparent 35%),
+        radial-gradient(circle at 88% 25%, rgba(192, 132, 252, 0.14), transparent 38%),
+        radial-gradient(circle at 50% 90%, rgba(232, 180, 184, 0.14), transparent 40%);
+      color: var(--text-main);
+      line-height: 1.65;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    h1, h2, h3 { font-family: 'Playfair Display', Georgia, serif; color: var(--purple-deep); line-height: 1.25; }
+    h4 { font-family: 'Plus Jakarta Sans', sans-serif; color: var(--rose-gold); font-weight: 800; font-size: 1rem; margin: 16px 0 8px; }
+
+    /* SIDEBAR */
+    .sidebar {
+      width: var(--sidebar-w);
+      height: 100vh;
+      position: fixed;
+      top: 0; left: 0;
+      background: linear-gradient(180deg, #2E1065 0%, #4C1D95 60%, #701A75 100%);
+      color: #FFF;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      z-index: 1000;
+      box-shadow: 6px 0 30px rgba(46, 16, 101, 0.22);
+      overflow-y: auto;
+      transition: transform 0.3s ease;
+    }
+    .sidebar-brand {
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(232, 180, 184, 0.28);
+      margin-bottom: 16px;
+    }
+    .sidebar-badge {
+      display: inline-block;
+      font-size: 0.68rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase;
+      background: linear-gradient(90deg, #E8B4B8, #F9A8D4); color: #3B0764;
+      padding: 4px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .sidebar-brand h2 { color: #FFF; font-size: 1.12rem; margin-bottom: 4px; }
+    .sidebar-brand p { font-size: 0.76rem; color: #F3E8FF; opacity: 0.88; }
+
+    .nav-list { list-style: none; display: flex; flex-direction: column; gap: 6px; flex: 1; }
+    .nav-link {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 12px; border-radius: 12px;
+      color: rgba(255,255,255,0.86); text-decoration: none;
+      font-size: 0.85rem; font-weight: 600;
+      transition: all 0.22s ease; border: 1px solid transparent;
+    }
+    .nav-icon {
+      width: 26px; height: 26px; border-radius: 8px;
+      display: inline-flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.12); font-size: 0.85rem; flex-shrink: 0;
+    }
+    .nav-link:hover { background: rgba(255,255,255,0.12); color: #FFF; transform: translateX(3px); }
+    .nav-link.active {
+      background: linear-gradient(90deg, rgba(232,180,184,0.3), rgba(244,114,182,0.24));
+      border-color: rgba(232,180,184,0.65); color: #FFF;
+      box-shadow: 0 6px 16px rgba(0,0,0,0.18);
+    }
+    .nav-link.active .nav-icon { background: linear-gradient(135deg, #F9A8D4, #E8B4B8); color: #3B0764; }
+
+    .sidebar-footer {
+      margin-top: 16px; padding-top: 12px;
+      border-top: 1px solid rgba(232,180,184,0.24);
+      font-size: 0.74rem; color: #E9D5FF; line-height: 1.45;
+    }
+
+    .mobile-toggle {
+      display: none; position: fixed; top: 14px; left: 14px; z-index: 1100;
+      background: var(--purple-deep); color: #FFF;
+      border: 1px solid var(--rose-gold-light); border-radius: 12px;
+      padding: 9px 14px; font-weight: 700; font-size: 0.85rem; cursor: pointer;
+    }
+
+    /* MAIN */
+    .main-content {
+      margin-left: var(--sidebar-w);
+      width: calc(100% - var(--sidebar-w));
+      padding: 28px 38px 72px;
+      max-width: 1460px;
+    }
+
+    /* HERO */
+    .hero {
+      background: var(--hero-grad);
+      border-radius: 26px; padding: 38px 36px; color: #FFF;
+      position: relative; overflow: hidden;
+      box-shadow: 0 20px 46px rgba(59,7,100,0.22);
+      margin-bottom: 28px; border: 1px solid rgba(232,180,184,0.35);
+    }
+    .hero-tag {
+      display: inline-block; background: rgba(255,255,255,0.14);
+      border: 1px solid rgba(232,180,184,0.45); padding: 5px 14px;
+      border-radius: 999px; font-size: 0.76rem; font-weight: 700;
+      letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 14px;
+    }
+    .hero h1 { color: #FFF; font-size: clamp(1.75rem, 3vw, 2.6rem); margin-bottom: 10px; }
+    .hero p { color: #F3E8FF; font-size: 0.96rem; max-width: 820px; }
+    .hero-meta-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px; margin-top: 20px;
+    }
+    .hero-meta-card {
+      background: rgba(255,255,255,0.11); border: 1px solid rgba(232,180,184,0.3);
+      border-radius: 14px; padding: 12px 16px;
+    }
+    .hero-meta-card span {
+      display: block; font-size: 0.7rem; text-transform: uppercase;
+      letter-spacing: 0.07em; color: #F9A8D4; font-weight: 700; margin-bottom: 3px;
+    }
+    .hero-meta-card strong { font-size: 0.88rem; color: #FFF; }
+    .hero-meta-card a { color: #FDE68A; }
+
+    /* KPI */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 14px; margin-bottom: 26px;
+    }
+    .kpi-card {
+      background: linear-gradient(145deg, #FFF, #FDF2F8);
+      border: 1px solid rgba(183,110,121,0.26); border-radius: 16px;
+      padding: 16px 18px; box-shadow: 0 8px 20px rgba(88,28,135,0.06);
+      position: relative; overflow: hidden;
+    }
+    .kpi-card::before {
+      content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+      background: linear-gradient(90deg, #B76E79, #F472B6, #A855F7);
+    }
+    .kpi-label { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); }
+    .kpi-value { font-family: 'Playfair Display', serif; font-size: 1.55rem; font-weight: 800; color: var(--purple-deep); margin: 4px 0; }
+    .kpi-sub { font-size: 0.76rem; color: var(--rose-gold); font-weight: 600; }
+
+    /* SECTIONS & CARDS */
+    .section-block { margin-bottom: 42px; scroll-margin-top: 22px; }
+    .section-header {
+      margin-bottom: 18px; padding-bottom: 12px;
+      border-bottom: 2px solid var(--border-soft);
+    }
+    .section-eyebrow {
+      display: inline-block; font-size: 0.72rem; font-weight: 800;
+      letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--rose-gold); background: var(--pink-pastel);
+      padding: 3px 11px; border-radius: 999px; margin-bottom: 5px;
+    }
+    .section-header h2 { font-size: clamp(1.4rem, 2.2vw, 1.9rem); }
+
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border-soft);
+      border-radius: var(--radius-lg); padding: 24px 26px;
+      box-shadow: var(--shadow-soft); margin-bottom: 20px;
+    }
+    .card h3 { font-size: 1.25rem; margin-bottom: 10px; color: var(--purple-royal); }
+    .card p { margin-bottom: 10px; font-size: 0.94rem; }
+    .card ul, .card ol { padding-left: 20px; margin-bottom: 12px; font-size: 0.93rem; }
+    .card li { margin-bottom: 6px; }
+
+    /* MINI CARDS GRID */
+    .mini-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 14px; margin: 14px 0 18px;
+    }
+    .mini-card {
+      background: linear-gradient(180deg, #FFF 0%, #FFF7FA 100%);
+      border: 1px solid var(--border-soft); border-radius: 14px;
+      padding: 14px 16px; border-top: 3px solid var(--rose-gold);
+    }
+    .mini-card strong { color: var(--purple-deep); display: block; margin-bottom: 4px; font-size: 0.9rem; }
+    .mini-card p { font-size: 0.84rem; color: var(--text-muted); margin: 0; }
+
+    /* CALLOUTS */
+    .callout {
+      border-radius: var(--radius-md); padding: 16px 20px; margin: 16px 0;
+      border-left: 5px solid var(--rose-gold);
+      background: linear-gradient(90deg, #FDF2F8 0%, #F5F0FF 100%);
+      font-size: 0.92rem;
+    }
+    .callout.winner {
+      border: 1px solid rgba(183,110,121,0.45); border-left: 6px solid #9D174D;
+      background: linear-gradient(135deg, #FCE7F3 0%, #F3E8FF 55%, #FFF1F2 100%);
+    }
+    .callout-title { font-weight: 800; color: var(--purple-deep); margin-bottom: 6px; font-size: 0.92rem; text-transform: uppercase; }
+
+    /* TABS */
+    .tabs-bar {
+      display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px;
+      background: rgba(252,231,243,0.55); padding: 7px;
+      border-radius: 14px; border: 1px solid var(--border-soft);
+    }
+    .tab-btn {
+      border: none; background: transparent; color: var(--purple-royal);
+      font-family: inherit; font-weight: 700; font-size: 0.84rem;
+      padding: 9px 15px; border-radius: 10px; cursor: pointer; transition: all 0.2s ease;
+    }
+    .tab-btn:hover { background: rgba(255,255,255,0.8); }
+    .tab-btn.active {
+      background: linear-gradient(135deg, #581C87, #9D174D); color: #FFF;
+      box-shadow: 0 6px 16px rgba(88,28,135,0.22);
+    }
+    .tab-panel { display: none; animation: fadeIn 0.3s ease; }
+    .tab-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* CHARTS CONTAINERS */
+    .chart-card {
+      background: #FFF; border: 1.5px solid rgba(183,110,121,0.28);
+      border-radius: 18px; padding: 18px 20px; margin: 18px 0;
+      box-shadow: 0 8px 24px rgba(88,28,135,0.06);
+    }
+    .chart-title {
+      font-weight: 800; color: var(--purple-deep); font-size: 0.95rem;
+      margin-bottom: 12px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    }
+    .chart-box { position: relative; width: 100%; height: 340px; }
+    .chart-box.tall { height: 420px; }
+    .chart-caption {
+      margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-soft);
+      font-size: 0.85rem; color: var(--text-muted);
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 18px; }
+
+    /* TABLES */
+    .table-wrap {
+      width: 100%; overflow-x: auto; border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft); margin: 14px 0 18px; background: #FFF;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.84rem; min-width: 540px; }
+    thead th {
+      background: linear-gradient(90deg, #3B0764 0%, #6B21A8 100%);
+      color: #FFF; font-weight: 700; text-align: left; padding: 11px 12px;
+      font-size: 0.78rem; white-space: nowrap;
+    }
+    tbody td { padding: 9px 12px; border-bottom: 1px solid rgba(183,110,121,0.15); }
+    tbody tr:nth-child(even) { background-color: #FFFBFD; }
+    tbody tr:hover { background-color: #FCE7F3; }
+    tbody tr.highlight-row { background: linear-gradient(90deg, #FCE7F3, #F3E8FF) !important; font-weight: 700; }
+    tbody tr.projected-row { background: linear-gradient(90deg, #FEF3C7, #FCE7F3) !important; font-weight: 700; }
+    .scroll-table { max-height: 380px; overflow-y: auto; }
+    .scroll-table thead th { position: sticky; top: 0; z-index: 2; }
+
+    .badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 700; }
+    .badge-gold { background: linear-gradient(135deg, #FDE68A, #F9A8D4); color: #3B0764; }
+    .badge-purple { background: var(--lilac-pastel); color: var(--purple-deep); }
+    .badge-pink { background: var(--pink-pastel); color: #9D174D; }
+    .badge-green { background: #DCFCE7; color: #166534; }
+    .ext-link { color: var(--lilac-mid); font-weight: 700; text-decoration: none; border-bottom: 1px dashed var(--rose-gold); }
+
+    /* SUPER INTERACTIVE SIMULATOR */
+    .simulator-box {
+      background: linear-gradient(145deg, #2E1065 0%, #4C1D95 55%, #831843 100%);
+      color: #FFF; border-radius: 24px; padding: 28px; margin: 22px 0;
+      box-shadow: 0 20px 44px rgba(46,16,101,0.26);
+      border: 1px solid rgba(232,180,184,0.45);
+    }
+    .simulator-box h3 { color: #FFF; font-size: 1.48rem; margin-bottom: 6px; }
+    .sim-presets {
+      display: flex; flex-wrap: wrap; gap: 8px; margin: 14px 0 18px; align-items: center;
+    }
+    .preset-btn {
+      background: rgba(255,255,255,0.14); color: #FFF;
+      border: 1px solid rgba(232,180,184,0.45); border-radius: 999px;
+      padding: 7px 14px; font-size: 0.8rem; font-weight: 700; cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .preset-btn:hover, .preset-btn.active {
+      background: linear-gradient(135deg, #F9A8D4, #FDE68A); color: #3B0764; border-color: transparent;
+    }
+
+    .weights-panel {
+      background: rgba(0,0,0,0.22); border: 1px solid rgba(232,180,184,0.3);
+      border-radius: 16px; padding: 14px 18px; margin-bottom: 18px;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px;
+    }
+    .weight-item label {
+      display: flex; justify-content: space-between; font-size: 0.78rem;
+      font-weight: 700; color: #F9A8D4; margin-bottom: 4px;
+    }
+    .weight-item input[type="range"] { width: 100%; accent-color: #F9A8D4; cursor: pointer; }
+
+    .sim-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px; margin-bottom: 18px;
+    }
+    .sim-product-card {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(232,180,184,0.35);
+      border-radius: 18px; padding: 16px; transition: all 0.25s ease;
+    }
+    .sim-product-card.is-winner {
+      background: rgba(252,231,243,0.2); border: 2px solid #FDE68A;
+      box-shadow: 0 0 24px rgba(253,230,138,0.28);
+    }
+    .sim-product-card h4 { color: #FDE68A; margin: 0 0 10px; font-size: 0.96rem; }
+    .sim-field { margin-bottom: 10px; }
+    .sim-field-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 3px; }
+    .sim-field-top label { font-size: 0.76rem; color: #F3E8FF; font-weight: 600; }
+    .sim-field-top input[type="number"] {
+      width: 78px; padding: 4px 7px; border-radius: 8px; border: none;
+      background: #FFF; color: var(--purple-deep); font-weight: 800; font-size: 0.82rem; text-align: right;
+    }
+    .sim-field input[type="range"] { width: 100%; accent-color: #FDE68A; cursor: pointer; }
+
+    .sim-score-pill {
+      margin-top: 10px; padding: 8px 12px; border-radius: 10px;
+      background: rgba(0,0,0,0.28); display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.84rem;
+    }
+    .sim-score-pill strong { font-size: 1.12rem; color: #FDE68A; }
+
+    .sim-live-chart-wrap {
+      background: rgba(255,255,255,0.96); border-radius: 16px; padding: 16px;
+      margin: 16px 0; height: 260px; position: relative;
+    }
+
+    .sim-result-banner {
+      background: rgba(255,255,255,0.14); border: 1.5px solid #FDE68A;
+      border-radius: 16px; padding: 16px 20px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .sim-result-banner h4 { color: #FDE68A; margin: 0 0 3px; font-size: 1.08rem; }
+    .sim-result-banner p { color: #FFF; margin: 0; font-size: 0.88rem; }
+
+    .footer-page {
+      text-align: center; padding: 28px 16px; border-top: 1px solid var(--border-soft);
+      color: var(--text-muted); font-size: 0.84rem; margin-top: 32px;
+    }
+
+    @media (max-width: 980px) {
+      .sidebar { transform: translateX(-100%); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-toggle { display: block; }
+      .main-content { margin-left: 0; width: 100%; padding: 64px 16px 50px; }
+      .hero { padding: 28px 20px; }
+      .card { padding: 18px 16px; }
+    }
+  
+    /* ================= POWER BI INTERACTIVE CANVAS ================= */
+    .pbi-canvas {
+      background: #F4EFF8;
+      border: 2px solid rgba(88, 28, 135, 0.22);
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 16px 40px rgba(46, 16, 101, 0.14);
+      margin-bottom: 22px;
+    }
+    .pbi-topbar {
+      display: grid;
+      grid-template-columns: 1.55fr repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .pbi-title-box {
+      background: linear-gradient(135deg, #1E1038 0%, #3B0764 70%, #701A75 100%);
+      color: #FFF;
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(232, 180, 184, 0.35);
+    }
+    .pbi-title-box h3 {
+      color: #FFF;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      margin: 0 0 6px;
+    }
+    .pbi-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+      margin-top: 6px;
+    }
+    .pbi-reset-btn {
+      background: linear-gradient(135deg, #F9A8D4, #FDE68A);
+      color: #3B0764;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+    .pbi-reset-btn:hover { transform: scale(1.03); }
+    .pbi-filter-status {
+      font-size: 0.72rem;
+      color: #F3E8FF;
+      opacity: 0.9;
+    }
+
+    .pbi-kpi {
+      background: #FFF;
+      border-radius: 14px;
+      padding: 12px 14px;
+      border: 1px solid rgba(183, 110, 121, 0.25);
+      box-shadow: 0 4px 14px rgba(59, 7, 100, 0.05);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+    .pbi-kpi-lbl {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+    .pbi-kpi-val {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 1.38rem;
+      font-weight: 800;
+      color: var(--purple-deep);
+      line-height: 1.15;
+    }
+    .pbi-kpi-sub {
+      font-size: 0.72rem;
+      color: var(--rose-gold);
+      font-weight: 600;
+      margin-top: 3px;
+    }
+    .pbi-gauge-wrap {
+      position: relative;
+      height: 82px;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .pbi-gauge-text {
+      position: absolute;
+      bottom: 6px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--purple-deep);
+    }
+
+    /* SLICERS BAR */
+    .pbi-slicers-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .pbi-slicer {
+      background: #FFF;
+      border-radius: 14px;
+      padding: 11px 13px;
+      border: 1px solid rgba(183, 110, 121, 0.25);
+      box-shadow: 0 4px 12px rgba(59, 7, 100, 0.04);
+    }
+    .pbi-slicer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(183, 110, 121, 0.18);
+    }
+    .pbi-slicer-head span {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--purple-deep);
+      letter-spacing: 0.04em;
+    }
+    .pbi-slicer-clear {
+      background: var(--pink-pastel);
+      color: #9D174D;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pbi-slicer-clear:hover { background: #F9A8D4; color: #3B0764; }
+    .pbi-slicer-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 118px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .pbi-chk {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-main);
+      padding: 4px 6px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .pbi-chk:hover { background: #FCE7F3; }
+    .pbi-chk input { accent-color: #7E22CE; width: 14px; height: 14px; cursor: pointer; }
+    .pbi-chk.checked { background: #F3E8FF; color: var(--purple-deep); font-weight: 700; }
+
+    /* MAIN VISUALS GRID */
+    .pbi-grid-main {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .pbi-grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr 0.95fr;
+      gap: 14px;
+    }
+    .pbi-visual {
+      background: #FFF;
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 1px solid rgba(183, 110, 121, 0.25);
+      box-shadow: 0 4px 14px rgba(59, 7, 100, 0.05);
+      display: flex;
+      flex-direction: column;
+    }
+    .pbi-visual-title {
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--purple-deep);
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .pbi-chart-box { position: relative; width: 100%; height: 245px; }
+    .pbi-table-wrap {
+      overflow-y: auto;
+      max-height: 265px;
+      border-radius: 10px;
+      border: 1px solid rgba(183, 110, 121, 0.18);
+    }
+    .pbi-table-wrap table { min-width: 100%; font-size: 0.76rem; }
+    .pbi-table-wrap thead th { padding: 8px 8px; font-size: 0.72rem; position: sticky; top: 0; z-index: 2; }
+    .pbi-table-wrap tbody td { padding: 6px 8px; }
+    .pbi-rank-row { cursor: pointer; }
+    .pbi-rank-row.selected-prod { background: #F3E8FF !important; font-weight: 800; }
+
+    @media (max-width: 1180px) {
+      .pbi-topbar { grid-template-columns: repeat(2, 1fr); }
+      .pbi-title-box { grid-column: 1 / -1; }
+      .pbi-slicers-row { grid-template-columns: repeat(2, 1fr); }
+      .pbi-grid-main, .pbi-grid-bottom { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .pbi-topbar, .pbi-slicers-row { grid-template-columns: 1fr; }
+    }
+
+  </style>
+</head>
+<body>
+
+  <button class="mobile-toggle" id="mobileToggle">☰ Menú</button>
+
+  <!-- SIDEBAR SIN LA PALABRA "PASO" -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <span class="sidebar-badge">Universidad del Tolima</span>
+      <h2>Cazadores de Productos Ganadores</h2>
+      <p>Diplomado en Análisis de Datos &amp; Power BI</p>
+    </div>
+
+    <ul class="nav-list" id="navList">
+      <li><a class="nav-link active" href="#portada"><span class="nav-icon">✨</span> Inicio y Portada</a></li>
+      <li><a class="nav-link" href="#marco-top5"><span class="nav-icon">💎</span> Marco Financiero y Top 5</a></li>
+      <li><a class="nav-link" href="#auditoria-nlp"><span class="nav-icon">🔍</span> Auditoría NLP AliExpress</a></li>
+      <li><a class="nav-link" href="#viabilidad-colombia"><span class="nav-icon">🇨🇴</span> Viabilidad en Colombia</a></li>
+      <li><a class="nav-link" href="#google-trends"><span class="nav-icon">🗺️</span> Google Trends y Mapas</a></li>
+      <li><a class="nav-link" href="#comparativo"><span class="nav-icon">⚖️</span> Comparativo Cruzado</a></li>
+      <li><a class="nav-link" href="#pronosticos"><span class="nav-icon">📈</span> Modelos de Pronóstico</a></li>
+      <li><a class="nav-link" href="#decision-simulador"><span class="nav-icon">🏆</span> Decisión y Simulador</a></li>
+      <li><a class="nav-link" href="#anexo12m"><span class="nav-icon">📊</span> Dashboard Power BI</a></li>
+      <li><a class="nav-link" href="#conclusiones-financieras"><span class="nav-icon">🎯</span> Conclusiones Financieras</a></li>
+    </ul>
+
+    <div class="sidebar-footer">
+      <strong>Autoras:</strong><br>
+      Julieth Yesenia Manjarres Caballero<br>
+      Laura Saide Ariza Arevalo
+    </div>
+  </aside>
+
+  <main class="main-content">
+
+    <!-- PORTADA -->
+    <header class="hero section-block" id="portada">
+      <div class="hero-tag">✨ Analítica de Datos · E-Commerce &amp; Modelos Predictivos</div>
+      <h1>Analizando el Éxito: De la Idea al Modelo Predictivo — Cazadores de Productos Ganadores</h1>
+      <p>
+        Evaluación cuantitativa y cualitativa integral: selección y auditoría NLP en AliExpress, validación de 53 semanas en Google Trends (Colombia y Mundial sin tilde), mapas interactivos, pronósticos estadísticos (Regresión Lineal y Promedio Móvil k=4), simulador en vivo y proyección financiera a 12 meses.
+      </p>
+      <div class="hero-meta-grid">
+        <div class="hero-meta-card">
+          <span>Autoras</span>
+          <strong>Julieth Yesenia Manjarres Caballero &amp; Laura Saide Ariza Arevalo</strong>
+        </div>
+        <div class="hero-meta-card">
+          <span>Programa</span>
+          <strong>Diplomado en Análisis de Datos: Fundamentos y Aplicaciones en Power BI — Universidad del Tolima</strong>
+        </div>
+        <div class="hero-meta-card">
+          <span>Guía de Referencia</span>
+          <strong><a href="https://joseleonardomontealegre-boop.github.io/ponencia/" target="_blank" rel="noopener">joseleonardomontealegre-boop.github.io/ponencia/</a></strong>
+        </div>
+        <div class="hero-meta-card">
+          <span>Producto Ganador Definitivo</span>
+          <strong>★ Corrector de Postura Inteligente (96.8 / 100)</strong>
+        </div>
+      </div>
+    </header>
+
+    <!-- KPI GLOBALES -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Capital Inicial Moderado</div>
+        <div class="kpi-value">$1,200 USD</div>
+        <div class="kpi-sub">Sin CAPEX · Margen Bruto &gt;60%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Series Analizadas</div>
+        <div class="kpi-value">53 + 4 Sem.</div>
+        <div class="kpi-sub">Nov 2025 – Dic 2026 (CO &amp; Mundial)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Score Producto Ganador</div>
+        <div class="kpi-value">96.8 / 100</div>
+        <div class="kpi-sub">P3 Corrector · WMAPE 18.6%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Portafolio Anual (12M)</div>
+        <div class="kpi-value">$48,848.76</div>
+        <div class="kpi-sub">Utilidad Neta: $16,676.90 (1,324 uds.)</div>
+      </div>
+    </div>
+
+    <!-- =============================================================== -->
+    <!-- 1. MARCO FINANCIERO Y TOP 5                                     -->
+    <!-- =============================================================== -->
+    <section class="section-block" id="marco-top5">
+      <div class="section-header">
+        <span class="section-eyebrow">Fundamentos y Selección</span>
+        <h2>Marco Financiero de Dropshipping y Top 5 en AliExpress</h2>
+      </div>
+
+      <div class="card">
+        <h3>Enfoque Financiero y 5 Filtros Excluyentes</h3>
+        <p>El modelo sustituye la inversión fija en inventario (<strong>CAPEX</strong>) por costos variables controlados estadísticamente (<strong>OPEX</strong>), buscando flujo de caja estable todo el año con <strong>$1,200 USD</strong> iniciales, margen bruto <strong>&gt;60%</strong> y EBITDA unitario de <strong>28.8%</strong>.</p>
+        <div class="mini-grid">
+          <div class="mini-card"><strong>1. Demanda Perenne</strong><p>Necesidades cotidianas con Coeficiente de Variación (CV) &lt; 0.25.</p></div>
+          <div class="mini-card"><strong>2. Márgenes Saludables</strong><p>Costo origen $4.50–$18.00 USD; PVP de 2.5x a 3.2x.</p></div>
+          <div class="mini-card"><strong>3. Baja Logística Inversa</strong><p>Materiales durables sin tallas complejas (devoluciones &lt;3%).</p></div>
+          <div class="mini-card"><strong>4. Recurrencia (LTV)</strong><p>Recompra de consumibles (filtros mensuales) o venta cruzada con CAC $0.</p></div>
+          <div class="mini-card"><strong>5. Proveedores Auditados</strong><p>+3 años en AliExpress, &gt;95% calificación positiva y validación NLP.</p></div>
+        </div>
+
+        <h4>Matriz Comparativa Top 5 Productos Ganadores en AliExpress</h4>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Top</th><th>Producto</th><th>Costo Origen</th><th>PVP Est.</th><th>Proveedor Clave</th><th>Ventaja Financiera</th><th>Riesgo</th></tr>
+            </thead>
+            <tbody>
+              <tr class="highlight-row">
+                <td>#1</td>
+                <td><a class="ext-link" href="https://inbusiness.aliexpress.com/wholesale/automated-fountains-for-pets.html" target="_blank">Fuente Mascotas Acero 304 (2.2–3.2L)</a></td>
+                <td>$9.85–$15.73</td><td>$39.99</td><td>ROJECO / APETDOLA</td>
+                <td>Recurrencia mensual de filtros (Alto LTV)</td><td><span class="badge badge-green">Muy Bajo</span></td>
+              </tr>
+              <tr>
+                <td>#2</td>
+                <td><a class="ext-link" href="https://inbusiness.aliexpress.com/wholesale/elektryczny-pojemnik-na-lunch.html" target="_blank">Lonchera Eléctrica Dual (110V + 12V/24V)</a></td>
+                <td>$11.50–$17.50</td><td>$44.99</td><td>HOMEFISH / CkeyiN</td>
+                <td>Demanda anticíclica anual, sin baterías litio</td><td><span class="badge badge-green">Bajo</span></td>
+              </tr>
+              <tr>
+                <td>#3</td>
+                <td><a class="ext-link" href="https://www.aliexpress.com/w/wholesale-smart-posture-corrector-vibration.html" target="_blank">Corrector Postura Sensor Vibración 25°</a></td>
+                <td>$4.50–$8.50</td><td>$27.99</td><td>Salud (&gt;5,000 órd.)</td>
+                <td>Margen bruto &gt;70% + peso ultraligero (&lt;200g)</td><td><span class="badge badge-green">Bajo</span></td>
+              </tr>
+              <tr>
+                <td>#4</td>
+                <td><a class="ext-link" href="https://www.aliexpress.com/w/wholesale-3-in-1-foldable-magnetic-wireless-charger.html" target="_blank">Cargador Magnético Plegable 3 en 1 (15W)</a></td>
+                <td>$8.00–$14.00</td><td>$36.99</td><td>Cert. CE/FCC/RoHS</td>
+                <td>Alta percepción de valor y compra racional</td><td><span class="badge badge-pink">Medio</span></td>
+              </tr>
+              <tr>
+                <td>#5</td>
+                <td><a class="ext-link" href="https://www.aliexpress.com/w/wholesale-mini-massage-gun-deep-tissue.html" target="_blank">Mini Pistola Masajeadora Percusión</a></td>
+                <td>$12.00–$18.00</td><td>$44.99</td><td>Fitness (≥4.7★)</td>
+                <td>Mercado dual (deporte y oficina)</td><td><span class="badge badge-pink">Medio</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h4>Distribución Capital Inicial ($1,200 USD)</h4>
+            <ul>
+              <li><strong>Infraestructura y Legal (15% — $180):</strong> Shopify, dominio, SSL y analítica.</li>
+              <li><strong>Testeo Estadístico (35% — $420):</strong> Pauta en Meta/TikTok Ads para validar CAC.</li>
+              <li><strong>Liquidez Rotativa (35% — $420):</strong> Pago a AliExpress durante retención de pasarelas.</li>
+              <li><strong>Reserva Contingencia (15% — $180):</strong> Garantías y devoluciones sin afectar caja.</li>
+            </ul>
+            <div class="callout">
+              <div class="callout-title">Reglas de Control Financiero</div>
+              <strong>Break-Even ROAS: 1.62x</strong> (apagar anuncios por debajo a las 48h). <strong>Regla del 20%:</strong> escalar presupuesto máximo +20% cada 48–72h tras 7 días rentables.
+            </div>
+          </div>
+          <div>
+            <h4>Unit Economics — Referencia Producto #1</h4>
+            <div class="table-wrap" style="margin-top:6px;">
+              <table style="min-width:100%;">
+                <thead><tr><th>Concepto</th><th>USD</th><th>%</th></tr></thead>
+                <tbody>
+                  <tr><td>PVP</td><td><strong>$39.99</strong></td><td>100.0%</td></tr>
+                  <tr><td>(-) Producto + Envío</td><td>-$13.50</td><td>33.8%</td></tr>
+                  <tr><td>(-) Pasarela de Pago</td><td>-$1.75</td><td>4.4%</td></tr>
+                  <tr class="highlight-row"><td>(=) Margen Bruto</td><td>$24.74</td><td>61.8%</td></tr>
+                  <tr><td>(-) CAC (ROAS 3.33x)</td><td>-$12.00</td><td>30.0%</td></tr>
+                  <tr><td>(-) Provisión Garantías</td><td>-$1.20</td><td>3.0%</td></tr>
+                  <tr class="highlight-row"><td>(=) EBITDA Unitario</td><td>$11.54</td><td>28.8%</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 2. AUDITORÍA NLP ALIEXPRESS                                     -->
+    <!-- =============================================================== -->
+    <section class="section-block" id="auditoria-nlp">
+      <div class="section-header">
+        <span class="section-eyebrow">Deep Product Audit &amp; Inteligencia Artificial</span>
+        <h2>Auditoría de Fichas y Minería de Reseñas (NLP)</h2>
+      </div>
+
+      <div class="card">
+        <p>Todos los candidatos superan <strong>4.6★</strong> de valoración global y registran menos del <strong>4.5%</strong> de reseñas negativas (1–3★), con objeciones operativas fácilmente mitigables antes de la compra.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Top</th><th>Producto</th><th>Proveedor</th><th>Calif.</th><th>Ventas</th><th>% Neg.</th><th>Costo</th><th>PVP</th><th>Margen</th><th>Top 3 Palabras NLP</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>#1</td><td>Fuente Acero 304</td><td>ROJECO / APETDOLA (5/5)</td><td>4.85★</td><td>&gt;10,000+</td><td>2.1%</td><td>$13.50</td><td>$39.99</td><td>66.2%</td><td>Ruido, Enchufe, Filtro</td></tr>
+              <tr><td>#2</td><td>Lonchera Eléctrica Dual</td><td>HOMEFISH / CkeyiN (4/5)</td><td>4.75★</td><td>&gt;8,000+</td><td>2.8%</td><td>$14.50</td><td>$44.99</td><td>67.8%</td><td>Tiempo, Tapa, Cable</td></tr>
+              <tr class="highlight-row"><td>#3</td><td>Corrector Postura Sensor</td><td>Tiendas Salud (4/5)</td><td>4.70★</td><td>&gt;10,000+</td><td>3.5%</td><td>$6.50</td><td>$27.99</td><td>76.8%</td><td>Talla, Vibración, Batería</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="tabs-bar" data-tab-group="audit-top5">
+          <button class="tab-btn active" data-target="audit-p1">Fuente Mascotas 304</button>
+          <button class="tab-btn" data-target="audit-p2">Lonchera Eléctrica Dual</button>
+          <button class="tab-btn" data-target="audit-p3">Corrector Postura Sensor</button>
+          <button class="tab-btn" data-target="audit-p4">Cargador 3 en 1</button>
+          <button class="tab-btn" data-target="audit-p5">Mini Pistola Masajeadora</button>
+        </div>
+
+        <div class="tab-panel active" id="audit-p1" data-group="audit-top5">
+          <p><strong>Especificaciones:</strong> Acero SUS 304 sin BPA (previene acné felino), filtración 3 etapas (algodón, carbón activado, resina iónica), bomba DC 5V/1.5W (&lt;30 dB), tanque 2.2–3.2L.</p>
+          <div class="table-wrap"><table><thead><tr><th>Palabra NLP (1–3★)</th><th>Causa Raíz</th><th>Mitigación Preventiva</th></tr></thead><tbody>
+            <tr><td><strong>"Ruido"</strong></td><td>Bomba suena si el agua baja del mínimo.</td><td>Guía rápida digital de nivel óptimo de llenado.</td></tr>
+            <tr><td><strong>"Enchufe"</strong></td><td>Selección errónea de clavija (EU/US).</td><td>Especificar conector e incluir adaptador local.</td></tr>
+            <tr><td><strong>"Filtro"</strong></td><td>Dudas sobre frecuencia de recambio.</td><td>Email automático al día 25 con pack de 4–6 filtros (LTV).</td></tr>
+          </tbody></table></div>
+        </div>
+
+        <div class="tab-panel" id="audit-p2" data-group="audit-top5">
+          <p><strong>Especificaciones:</strong> Bandeja extraíble acero 304 (1.5–1.8L), calentamiento PTC 60–80W (20–30 min), doble voltaje 110V/220V + 12V/24V auto, sin baterías de litio, sello antifugas 4 broches.</p>
+          <div class="table-wrap"><table><thead><tr><th>Palabra NLP (1–3★)</th><th>Causa Raíz</th><th>Mitigación Preventiva</th></tr></thead><tbody>
+            <tr><td><strong>"Tiempo"</strong></td><td>Expectativa de calentamiento instantáneo.</td><td>Aclarar calentamiento uniforme en 20–30 min.</td></tr>
+            <tr><td><strong>"Tapa"</strong></td><td>Olvido de abrir la válvula de vapor.</td><td>Instrucción visual de válvula de liberación.</td></tr>
+            <tr><td><strong>"Cable"</strong></td><td>Confusión entre cable pared y auto.</td><td>Diagrama gráfico de ambos cables incluidos.</td></tr>
+          </tbody></table></div>
+        </div>
+
+        <div class="tab-panel" id="audit-p3" data-group="audit-top5">
+          <p><strong>Especificaciones:</strong> Sensor giroscópico de 25° con vibración suave, correas nailon transpirable (pecho 70–120 cm), batería 400 mAh USB-C (15 días de autonomía), pantalla LCD, peso &lt;200g.</p>
+          <div class="table-wrap"><table><thead><tr><th>Palabra NLP (1–3★)</th><th>Causa Raíz</th><th>Mitigación Preventiva</th></tr></thead><tbody>
+            <tr><td><strong>"Talla"</strong></td><td>Ajuste inicial muy suelto o apretado.</td><td>Video tutorial de 30s sobre ajuste ergonómico.</td></tr>
+            <tr><td><strong>"Vibración"</strong></td><td>Encendido sin espalda recta (descalibrado).</td><td>Indicar encender recto para fijar eje de 25°.</td></tr>
+            <tr><td><strong>"Batería"</strong></td><td>Llega descargado por norma de transporte.</td><td>Indicar carga inicial de 1.5h antes del primer uso.</td></tr>
+          </tbody></table></div>
+        </div>
+
+        <div class="tab-panel" id="audit-p4" data-group="audit-top5">
+          <p><strong>Especificaciones:</strong> Carga Qi 15W teléfono + 5W TWS + 3W reloj, protección FOD/sobrevoltaje, cuerpo plegable ABS ignífugo 180°.</p>
+          <div class="table-wrap"><table><thead><tr><th>Palabra NLP (1–3★)</th><th>Causa Raíz</th><th>Mitigación Preventiva</th></tr></thead><tbody>
+            <tr><td><strong>"Imán"</strong></td><td>Fundas gruesas reducen adherencia.</td><td>Advertir uso con MagSafe o funda magnética.</td></tr>
+            <tr><td><strong>"Funda"</strong></td><td>Desalineación sin anillo magnético.</td><td>Incluir anillo magnético adhesivo gratis o upsell.</td></tr>
+            <tr><td><strong>"Velocidad"</strong></td><td>Uso con cargadores viejos de 5W.</td><td>Exigir adaptador QC 3.0 / PD ≥20W.</td></tr>
+          </tbody></table></div>
+        </div>
+
+        <div class="tab-panel" id="audit-p5" data-group="audit-top5">
+          <p><strong>Especificaciones:</strong> Motor brushless 1,800–3,200 RPM (&lt;45 dB), 4 cabezales ergonómicos, 450g, batería litio 1,800 mAh (4–6h autonomía), autoapagado 15 min.</p>
+          <div class="table-wrap"><table><thead><tr><th>Palabra NLP (1–3★)</th><th>Causa Raíz</th><th>Mitigación Preventiva</th></tr></thead><tbody>
+            <tr><td><strong>"Cargador"</strong></td><td>Cargadores ultra rápidos (65W+) bloquean placa.</td><td>Indicar carga estándar USB-A a USB-C (5V/2A).</td></tr>
+            <tr><td><strong>"Presión"</strong></td><td>Parada automática por presión excesiva.</td><td>Explicar sistema de seguridad por sobrepresión.</td></tr>
+            <tr><td><strong>"Caja"</strong></td><td>Abolladuras en tránsito internacional.</td><td>Exigir doble protección o estuche rígido.</td></tr>
+          </tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 3. VIABILIDAD EN COLOMBIA                                       -->
+    <!-- =============================================================== -->
+    <section class="section-block" id="viabilidad-colombia">
+      <div class="section-header">
+        <span class="section-eyebrow">Segmentación y Aduanas</span>
+        <h2>Problema-Solución y Viabilidad de Importación en Colombia</h2>
+      </div>
+
+      <div class="card">
+        <div class="mini-grid">
+          <div class="mini-card">
+            <strong>P1 · Fuente Mascotas 304</strong>
+            <p><strong>Dolor:</strong> Deshidratación, cálculos renales y acné felino por plástico.<br><strong>Cliente:</strong> Pet Parents urbanos (24–52 años, estratos 3–6).<br><strong>Aduana:</strong> 5V USB sin litio, sin RETIE, exento arancel &lt;$200 FOB.</p>
+          </div>
+          <div class="mini-card">
+            <strong>P2 · Lonchera Eléctrica Dual</strong>
+            <p><strong>Dolor:</strong> Almuerzos costosos, filas en microondas y comidas frías en ruta.<br><strong>Cliente:</strong> Oficinistas, conductores, salud y universitarios (22–55 años).<br><strong>Aduana:</strong> Sin litio; exigir clavija plana 110V (tipo A/B) + cable 12V/24V.</p>
+          </div>
+          <div class="mini-card">
+            <strong>P3 · Corrector Postura Sensor</strong>
+            <p><strong>Dolor:</strong> "Cuello tecnológico" y dolor lumbar por pantallas.<br><strong>Cliente:</strong> Teletrabajadores, BPO, gamers y estudiantes (20–48 años).<br><strong>Aduana:</strong> &lt;200g (flete mínimo); usar courier habilitado para litio 400 mAh.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Top</th><th>Producto</th><th>Madurez en Colombia</th><th>Requisitos Aduaneros / Técnicos</th><th>Riesgo</th><th>Veredicto</th></tr></thead>
+            <tbody>
+              <tr><td>#1</td><td>Fuente Mascotas 304</td><td>Crecimiento acelerado (alta tenencia felina)</td><td>Ninguno (5V USB, sin litio, exento &lt;$200 FOB)</td><td><span class="badge badge-green">Muy Bajo</span></td><td>Prioridad 1</td></tr>
+              <tr><td>#2</td><td>Lonchera Eléctrica Dual</td><td>Demanda alta y anticíclica laboral</td><td>Clavija plana 110V (A/B Colombia) + cable auto</td><td><span class="badge badge-green">Bajo</span></td><td>Prioridad 2</td></tr>
+              <tr><td>#3</td><td>Corrector Postura Sensor</td><td>Demanda constante en teletrabajo</td><td>Courier habilitado para batería 400 mAh (&lt;200g)</td><td><span class="badge badge-green">Bajo</span></td><td>Prioridad 3</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 4. GOOGLE TRENDS, MAPAS INTERACTIVOS Y SUB-NICHOS               -->
+    <!-- =============================================================== -->
+    <section class="section-block" id="google-trends">
+      <div class="section-header">
+        <span class="section-eyebrow">Series Reales 53 Semanas (CO y Mundial sin tilde)</span>
+        <h2>Google Trends, Mapas de Calor y Sub-Nichos</h2>
+      </div>
+
+      <div class="card">
+        <p>Embudo geográfico completo (<strong>Mundial → Sudamérica → Colombia</strong>) durante 53 semanas (23/11/2025 – 22/11/2026). Explora cada producto con sus <strong>gráficas interactivas y mapas de calor reales</strong>:</p>
+
+        <div class="tabs-bar" data-tab-group="gt-indiv">
+          <button class="tab-btn active" data-target="gt-p1">Fuente Mascotas (accesorios mascotas)</button>
+          <button class="tab-btn" data-target="gt-p2">Lonchera Eléctrica (sin tilde)</button>
+          <button class="tab-btn" data-target="gt-p3">Corrector Postura (22 Deptos.)</button>
+        </div>
+
+        <!-- GT P1 -->
+        <div class="tab-panel active" id="gt-p1" data-group="gt-indiv">
+          <div class="callout">
+            <strong>Resumen P1:</strong> Mundial perenne (53/53 sem., prom. <strong>52.74</strong>, pico 100 el 08/02/2026, 26 países liderados por Chile 100, Argentina 82, Uruguay 77 y Colombia #4 con 67). En Colombia promedió <strong>3.26</strong> con repunte al cierre (pico 100 el 25/10/2026) en 4 regiones. <strong>Sub-nichos:</strong> <em>accesorios para mascotas</em> (+2%), <em>bebederos acero inoxidable</em>, <em>filtros carbón activado</em>.
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title"><span>Figura 1 · Google Trends — Interés a lo largo del tiempo (Colombia vs. Mundial, 53 semanas) — P1</span><span class="badge badge-purple">Interactiva</span></div>
+            <div class="chart-box"><canvas id="chart-gt-p1"></canvas></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="chart-card">
+              <div class="chart-title"><span>Figura 2A · Mapa de Calor Mundial (26 países) — P1</span></div>
+              <div id="map-ww-p1" style="width:100%; height:330px;"></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title"><span>Figura 2B · Interés por Departamento en Colombia (4 regiones) — P1</span></div>
+              <div class="chart-box" style="height:330px;"><canvas id="chart-co-p1"></canvas></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Departamentos CO (4)</th><th>Índice CO</th><th>Top Mundial (26 países)</th><th>Índice WW</th><th>Consultas / Sub-nichos</th></tr></thead>
+              <tbody>
+                <tr><td>Bogotá</td><td>100</td><td>Chile (#1)</td><td>100</td><td>accesorios para mascotas (100 | +2%)</td></tr>
+                <tr><td>Cundinamarca</td><td>76</td><td>Argentina (#2)</td><td>82</td><td>bebederos acero inoxidable</td></tr>
+                <tr><td>Antioquia</td><td>69</td><td>Uruguay (#3)</td><td>77</td><td>filtros carbón activado</td></tr>
+                <tr><td>Valle del Cauca</td><td>59</td><td>Colombia (#4) / Perú (38)</td><td>67</td><td>Categoría: Mascotas y animales</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GT P2 -->
+        <div class="tab-panel" id="gt-p2" data-group="gt-indiv">
+          <div class="callout">
+            <strong>Resumen P2:</strong> Líder mundial en promedio (<strong>68.94 pts</strong>, 53/53 sem., CV=0.227, pico 100 el 01/02/2026) en 18 países: Chile (100), <strong>Colombia #2 (95)</strong>, Panamá (85). En Colombia registró 20/53 semanas activas (prom. <strong>19.51</strong>, pico 100 el 01/02/2026) en 9 departamentos. <strong>Sub-nichos:</strong> retroceden marcas tradicionales (Home Elements -20%, Universal -50%) y crecen atributos: <em>lonchera termica</em> (+60%), <em>homecenter</em> (+40%) y <em>lonchera electrica portatil</em> (+20%).
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title"><span>Figura 3 · Google Trends — Interés a lo largo del tiempo (Colombia vs. Mundial sin tilde) — P2</span><span class="badge badge-purple">Interactiva</span></div>
+            <div class="chart-box"><canvas id="chart-gt-p2"></canvas></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="chart-card">
+              <div class="chart-title"><span>Figura 4A · Mapa de Calor Mundial (18 países · Colombia #2) — P2</span></div>
+              <div id="map-ww-p2" style="width:100%; height:330px;"></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title"><span>Figura 4B · Interés por Departamento en Colombia (9 regiones) — P2</span></div>
+              <div class="chart-box" style="height:330px;"><canvas id="chart-co-p2"></canvas></div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Depto. CO (9)</th><th>Índice CO</th><th>Top 9 Mundial (de 18)</th><th>Consultas Relacionadas CO</th></tr></thead>
+              <tbody>
+                <tr><td>Córdoba</td><td>100</td><td>Chile (100)</td><td>lonchera electrica home elements (100 | -20%)</td></tr>
+                <tr><td>Cundinamarca</td><td>78</td><td>Colombia (95)</td><td>lonchera electrica portatil (51 | +20%)</td></tr>
+                <tr><td>Meta</td><td>76</td><td>Panamá (85)</td><td>homecenter (43 | +40%)</td></tr>
+                <tr><td>Bogotá</td><td>72</td><td>El Salvador (55)</td><td>lonchera termica (24 | +60%)</td></tr>
+                <tr><td>Tolima</td><td>61</td><td>Ecuador (50)</td><td>lonchera electrica universal (20 | -50%)</td></tr>
+                <tr><td>Valle del Cauca</td><td>54</td><td>México (47)</td><td>—</td></tr>
+                <tr><td>Santander</td><td>41</td><td>Costa Rica (36)</td><td>—</td></tr>
+                <tr><td>Atlántico</td><td>31</td><td>Guatemala (34)</td><td>—</td></tr>
+                <tr><td>Antioquia</td><td>30</td><td>Honduras (32)</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GT P3 -->
+        <div class="tab-panel" id="gt-p3" data-group="gt-indiv">
+          <div class="callout winner">
+            <strong>Resumen P3 (Líder en Consistencia):</strong> <strong>53/53 semanas activas</strong> tanto Mundial (prom. <strong>63.49</strong>, 33 países, <strong>Colombia #1 mundial con 100 pts</strong>) como en Colombia (prom. <strong>58.96</strong>, mínimo 22, cero semanas en blanco, pico 100 el 04/01/2026) con cobertura masiva en <strong>22 departamentos</strong>. <strong>Sub-nichos:</strong> <em>corrector de postura espalda</em>, <em>faja correctora</em>, <em>vibración oficina</em>.
+          </div>
+
+          <div class="chart-card">
+            <div class="chart-title"><span>Figura 5 · Google Trends — Interés a lo largo del tiempo (Colombia vs. Mundial, 53 semanas) — P3</span><span class="badge badge-gold">Líder CO</span></div>
+            <div class="chart-box"><canvas id="chart-gt-p3"></canvas></div>
+          </div>
+
+          <div class="grid-2">
+            <div class="chart-card">
+              <div class="chart-title"><span>Figura 6A · Mapa de Calor Mundial (33 países · Colombia #1) — P3</span></div>
+              <div id="map-ww-p3" style="width:100%; height:380px;"></div>
+            </div>
+            <div class="chart-card">
+              <div class="chart-title"><span>Figura 6B · Interés en los 22 Departamentos de Colombia — P3</span></div>
+              <div class="chart-box" style="height:380px;"><canvas id="chart-co-p3"></canvas></div>
+            </div>
+          </div>
+
+          <h4>Tabla Completa de los 22 Departamentos Activos en Colombia — P3</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Departamento (1–11)</th><th>Índice CO</th><th>Departamento (12–22)</th><th>Índice CO</th></tr></thead>
+              <tbody>
+                <tr><td>Huila</td><td><strong>100</strong></td><td>Antioquia</td><td>63</td></tr>
+                <tr><td>Boyacá</td><td>90</td><td>Santander</td><td>63</td></tr>
+                <tr><td>Nariño</td><td>75</td><td>Meta</td><td>60</td></tr>
+                <tr><td>Casanare</td><td>71</td><td>La Guajira</td><td>59</td></tr>
+                <tr><td>Cundinamarca</td><td>69</td><td>Valle del Cauca</td><td>58</td></tr>
+                <tr><td>Norte de Santander</td><td>68</td><td>Cauca</td><td>53</td></tr>
+                <tr><td>Risaralda</td><td>68</td><td>Atlántico</td><td>39</td></tr>
+                <tr><td>Caldas</td><td>64</td><td>Bolívar</td><td>39</td></tr>
+                <tr><td>Bogotá</td><td>64</td><td>Magdalena</td><td>38</td></tr>
+                <tr><td>Quindío</td><td>64</td><td>Cesar</td><td>35</td></tr>
+                <tr><td>Tolima</td><td>64</td><td>Córdoba</td><td>32</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 5. COMPARATIVO CRUZADO TOP 3                                    -->
+    <!-- =============================================================== -->
+    <section class="section-block" id="comparativo">
+      <div class="section-header">
+        <span class="section-eyebrow">Frente a Frente en Google Trends</span>
+        <h2>Análisis Comparativo Cruzado — Top 3</h2>
+      </div>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Métrica Comparativa (12 Meses)</th><th>P1: Accesorios Mascotas</th><th>P2: Lonchera Eléctrica</th><th>P3: Corrector Postura</th></tr></thead>
+            <tbody>
+              <tr><td>Promedio Individual CO (0–100)</td><td>3.26</td><td>19.51</td><td><strong>58.96 (Líder CO)</strong></td></tr>
+              <tr><td>Semanas Activas CO (de 53)</td><td>4 / 53 (7.5%)</td><td>20 / 53 (37.7%)</td><td><strong>53 / 53 (100%)</strong></td></tr>
+              <tr><td>Promedio Individual Mundial</td><td>52.74 (53/53)</td><td><strong>68.94 (Líder WW)</strong></td><td>63.49 (53/53)</td></tr>
+              <tr><td>Comparativo Cruzado CO / Mundial</td><td>0.83 / 27.49</td><td>0.00* / 0.00*</td><td><strong>58.94 / 63.49</strong></td></tr>
+              <tr><td>Cobertura Departamental CO</td><td>4 deptos.</td><td>9 deptos.</td><td><strong>22 deptos.</strong></td></tr>
+              <tr class="highlight-row"><td>Ranking de Colombia en el Mundo</td><td>#4 Mundial (67)</td><td>#2 Mundial (95)</td><td><strong>#1 Mundial (100)</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p style="font-size:0.82rem; color:var(--text-muted);"><em>*Nota: En el CSV comparativo descargado, 'Lonchera Eléctrica' se registró con tilde (arrojando 0%), por lo que su tracción real se contrasta mediante sus series individuales sin tilde (68.94 Mundial y 19.51 CO).</em></p>
+
+        <div class="grid-2">
+          <div class="chart-card">
+            <div class="chart-title"><span>Figura 7A · Comparativo Cruzado Colombia (53 sem.)</span></div>
+            <div class="chart-box"><canvas id="chart-comp-co"></canvas></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title"><span>Figura 7B · Comparativo Cruzado Mundial (53 sem.)</span></div>
+            <div class="chart-box"><canvas id="chart-comp-ww"></canvas></div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title"><span>Figura 8 · Cuota Relativa por Departamento en Colombia (21 Regiones)</span></div>
+          <div class="chart-box tall"><canvas id="chart-comp-deptos"></canvas></div>
+          <div class="chart-caption"><strong>Lectura:</strong> Corrector de Postura domina el 100% en 17 de los 21 departamentos y entre el 81% y 87% en Bogotá, Antioquia, Cundinamarca y Valle del Cauca (donde Accesorios Mascotas obtiene 13%–19%).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 6. MODELOS DE PRONÓSTICO (53 + 4 SEMANAS)                       -->
+    <!-- =============================================================== -->
+    <section class="section-block" id="pronosticos">
+      <div class="section-header">
+        <span class="section-eyebrow">Series de Tiempo y Error Estadístico</span>
+        <h2>Modelos Cuantitativos de Pronóstico (53 + 4 Semanas)</h2>
+      </div>
+
+      <div class="card">
+        <p>Se modelaron las 53 semanas de Google Trends Colombia (<em>t</em> = 1 a 53) con <strong>Regresión Lineal Simple</strong> proyectada a 4 semanas futuras (<em>t</em> = 54 a 57) y <strong>Promedio Móvil Simple (k = 4)</strong>, validando errores con MAE, RMSE y WMAPE.</p>
+
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Producto</th><th>Ecuación Regresión (CO)</th><th>Proy. S54</th><th>Proy. S57</th><th>MAE Reg.</th><th>RMSE</th><th>WMAPE</th><th>MAE PM4</th></tr></thead>
+            <tbody>
+              <tr><td>P1: Accesorios Mascotas</td><td><code>y = 0.3258t - 5.5312</code></td><td>12.06</td><td>13.04</td><td>6.51</td><td>13.80</td><td>199.5%</td><td>3.04</td></tr>
+              <tr><td>P2: Lonchera Eléctrica</td><td><code>y = -0.4682t + 32.1495</code></td><td>6.87</td><td>5.46</td><td>23.57</td><td>26.60</td><td>120.8%</td><td>20.15</td></tr>
+              <tr class="highlight-row"><td><strong>P3: Corrector Postura</strong></td><td><code>y = -0.2756t + 66.4035</code></td><td><strong>51.52</strong></td><td><strong>50.69</strong></td><td><strong>10.97</strong></td><td><strong>14.29</strong></td><td><span class="badge badge-green">18.6%</span></td><td>12.77</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="callout">
+          <ul>
+            <li><strong>P3 (Máxima Predictibilidad):</strong> WMAPE de solo <strong>18.6%</strong> (CV=0.255), demanda proyectada estable (51.52 → 50.69 pts); la Regresión Lineal (MAE 10.97) supera al Promedio Móvil k=4 (12.77).</li>
+            <li><strong>P2 (Alta Intermitencia Local):</strong> 33 semanas en cero en CO elevan el WMAPE a 120.8%; el Promedio Móvil k=4 (MAE 20.15) suaviza mejor que la regresión (23.57).</li>
+            <li><strong>P1 (Repunte Tardío):</strong> Única pendiente positiva (+0.3258) por el pico de oct–nov 2026, pero 49 semanas en cero elevan el WMAPE a 199.5% (PM4 MAE 3.04).</li>
+          </ul>
+        </div>
+
+        <!-- Gráficas interactivas de Pronóstico por producto -->
+        <div class="tabs-bar" data-tab-group="forecast-tabs">
+          <button class="tab-btn active" data-target="fc-p3">Pronóstico P3 · Corrector (Ganador)</button>
+          <button class="tab-btn" data-target="fc-p2">Pronóstico P2 · Lonchera Dual</button>
+          <button class="tab-btn" data-target="fc-p1">Pronóstico P1 · Fuente Mascotas</button>
+        </div>
+
+        <div class="tab-panel active" id="fc-p3" data-group="forecast-tabs">
+          <div class="chart-card">
+            <div class="chart-title"><span>Figura 9C · Pronóstico P3 Corrector Postura (Real vs. Regresión Lineal vs. Promedio Móvil k=4)</span><span class="badge badge-green">WMAPE 18.6%</span></div>
+            <div class="chart-box"><canvas id="chart-fc-p3"></canvas></div>
+          </div>
+          <div class="table-wrap scroll-table"><table id="tbl-series-p3"><thead><tr><th>t</th><th>Semana</th><th>Real CO</th><th>Reg. Lineal</th><th>Err. Abs.</th><th>Err. Cuad.</th><th>PM (k=4)</th><th>Err. PM4</th><th>Mundial</th></tr></thead><tbody></tbody></table></div>
+        </div>
+
+        <div class="tab-panel" id="fc-p2" data-group="forecast-tabs">
+          <div class="chart-card">
+            <div class="chart-title"><span>Figura 9B · Pronóstico P2 Lonchera Eléctrica (Real vs. Regresión Lineal vs. Promedio Móvil k=4)</span><span class="badge badge-pink">WMAPE 120.8%</span></div>
+            <div class="chart-box"><canvas id="chart-fc-p2"></canvas></div>
+          </div>
+          <div class="table-wrap scroll-table"><table id="tbl-series-p2"><thead><tr><th>t</th><th>Semana</th><th>Real CO</th><th>Reg. Lineal</th><th>Err. Abs.</th><th>Err. Cuad.</th><th>PM (k=4)</th><th>Err. PM4</th><th>Mundial</th></tr></thead><tbody></tbody></table></div>
+        </div>
+
+        <div class="tab-panel" id="fc-p1" data-group="forecast-tabs">
+          <div class="chart-card">
+            <div class="chart-title"><span>Figura 9A · Pronóstico P1 Fuente Mascotas (Real vs. Regresión Lineal vs. Promedio Móvil k=4)</span><span class="badge badge-pink">WMAPE 199.5%</span></div>
+            <div class="chart-box"><canvas id="chart-fc-p1"></canvas></div>
+          </div>
+          <div class="table-wrap scroll-table"><table id="tbl-series-p1"><thead><tr><th>t</th><th>Semana</th><th>Real CO</th><th>Reg. Lineal</th><th>Err. Abs.</th><th>Err. Cuad.</th><th>PM (k=4)</th><th>Err. PM4</th><th>Mundial</th></tr></thead><tbody></tbody></table></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 7. DECISIÓN INTEGRAL Y SIMULADOR SÚPER INTERACTIVO              -->
+    <!-- =============================================================== -->
+    <section class="section-block" id="decision-simulador">
+      <div class="section-header">
+        <span class="section-eyebrow">Selección Definitiva y Sensibilidad</span>
+        <h2>Matriz de Decisión, Simulador Interactivo y Dictamen Gerencial</h2>
+      </div>
+
+      <div class="card">
+        <h4>Matriz de Decisión Integral Ponderada (Score 0–100)</h4>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Producto</th><th>Dem. CO (25%)</th><th>Dem. WW (15%)</th><th>Precisión (20%)</th><th>Costo (15%)</th><th>Margen (15%)</th><th>Prov. (10%)</th><th>SCORE FINAL</th><th>Veredicto</th></tr></thead>
+            <tbody>
+              <tr><td>P1: Fuente Acero 304</td><td>5.5</td><td>76.5</td><td>9.3</td><td>48.1</td><td>86.3</td><td>100.0</td><td><strong>44.9 / 100</strong></td><td>3° (LTV Filtros)</td></tr>
+              <tr><td>P2: Lonchera Dual</td><td>33.1</td><td>100.0</td><td>15.4</td><td>44.8</td><td>88.3</td><td>80.0</td><td><strong>54.3 / 100</strong></td><td>2° (Líder Mundial)</td></tr>
+              <tr class="highlight-row"><td><strong>P3: Corrector Postura</strong></td><td>100.0</td><td>92.1</td><td>100.0</td><td>100.0</td><td>100.0</td><td>80.0</td><td><strong>96.8 / 100</strong></td><td><span class="badge badge-gold">★ GANADOR</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="chart-card">
+          <div class="chart-title"><span>Figura 10 · Score Integral Ponderado vs. Error de Pronóstico WMAPE (%) en Colombia</span></div>
+          <div class="chart-box"><canvas id="chart-score-wmape"></canvas></div>
+        </div>
+
+        <!-- SIMULADOR SÚPER INTERACTIVO -->
+        <div class="simulator-box" id="simulador">
+          <h3>✨ Simulador Interactivo de Viabilidad Integral</h3>
+          <p style="color:#F3E8FF; font-size:0.9rem;">
+            Arrastra los deslizadores, edita valores o cambia el perfil estratégico para ver cómo evoluciona en tiempo real el puntaje de cada producto y quién resulta ganador.
+          </p>
+
+          <div class="sim-presets">
+            <span style="font-size:0.78rem; font-weight:700; color:#F9A8D4; margin-right:4px;">Perfiles Rápidos:</span>
+            <button class="preset-btn active" data-preset="balanceado">⚖️ Balanceado (45/35/20)</button>
+            <button class="preset-btn" data-preset="conservador">🛡️ Conservador (60/30/10)</button>
+            <button class="preset-btn" data-preset="crecimiento">🚀 Crecimiento Agresivo (20/20/60)</button>
+            <button class="preset-btn" id="btnResetSim" style="margin-left:auto; border-color:#FDE68A;">↺ Restaurar Datos Reales</button>
+          </div>
+
+          <div class="weights-panel">
+            <div class="weight-item">
+              <label><span>Peso Estabilidad (Menor WMAPE)</span><span id="lbl-w-wmape">45%</span></label>
+              <input type="range" id="w-wmape" min="0" max="100" value="45" />
+            </div>
+            <div class="weight-item">
+              <label><span>Peso Eficiencia Capital (Menor Costo)</span><span id="lbl-w-cost">35%</span></label>
+              <input type="range" id="w-cost" min="0" max="100" value="35" />
+            </div>
+            <div class="weight-item">
+              <label><span>Peso Tendencia (Mayor Pendiente)</span><span id="lbl-w-slope">20%</span></label>
+              <input type="range" id="w-slope" min="0" max="100" value="20" />
+            </div>
+          </div>
+
+          <div class="sim-grid">
+            <!-- A -->
+            <div class="sim-product-card" id="sim-card-a">
+              <h4>Producto A · Fuente Mascotas 304</h4>
+              <div class="sim-field">
+                <div class="sim-field-top"><label>Pendiente (%)</label><input type="number" step="0.1" id="slope-a" value="9.98" /></div>
+                <input type="range" min="-20" max="30" step="0.1" id="r-slope-a" value="9.98" />
+              </div>
+              <div class="sim-field">
+                <div class="sim-field-top"><label>Error WMAPE (%)</label><input type="number" step="0.5" min="1" id="wmape-a" value="199.5" /></div>
+                <input type="range" min="5" max="250" step="0.5" id="r-wmape-a" value="199.5" />
+              </div>
+              <div class="sim-field">
+                <div class="sim-field-top"><label>Costo Unitario (USD)</label><input type="number" step="0.5" min="1" id="cost-a" value="13.5" /></div>
+                <input type="range" min="2" max="30" step="0.5" id="r-cost-a" value="13.5" />
+              </div>
+              <div class="sim-score-pill"><span>Puntaje Simulado:</span><strong id="score-a">—</strong></div>
+            </div>
+
+            <!-- B -->
+            <div class="sim-product-card" id="sim-card-b">
+              <h4>Producto B · Lonchera Eléctrica Dual</h4>
+              <div class="sim-field">
+                <div class="sim-field-top"><label>Pendiente (%)</label><input type="number" step="0.1" id="slope-b" value="-2.39" /></div>
+                <input type="range" min="-20" max="30" step="0.1" id="r-slope-b" value="-2.39" />
+              </div>
+              <div class="sim-field">
+                <div class="sim-field-top"><label>Error WMAPE (%)</label><input type="number" step="0.5" min="1" id="wmape-b" value="120.9" /></div>
+                <input type="range" min="5" max="250" step="0.5" id="r-wmape-b" value="120.9" />
+              </div>
+              <div class="sim-field">
+                <div class="sim-field-top"><label>Costo Unitario (USD)</label><input type="number" step="0.5" min="1" id="cost-b" value="14.5" /></div>
+                <input type="range" min="2" max="30" step="0.5" id="r-cost-b" value="14.5" />
+              </div>
+              <div class="sim-score-pill"><span>Puntaje Simulado:</span><strong id="score-b">—</strong></div>
+            </div>
+
+            <!-- C -->
+            <div class="sim-product-card" id="sim-card-c">
+              <h4>Producto C · Corrector Postura Sensor</h4>
+              <div class="sim-field">
+                <div class="sim-field-top"><label>Pendiente (%)</label><input type="number" step="0.1" id="slope-c" value="-0.47" /></div>
+                <input type="range" min="-20" max="30" step="0.1" id="r-slope-c" value="-0.47" />
+              </div>
+              <div class="sim-field">
+                <div class="sim-field-top"><label>Error WMAPE (%)</label><input type="number" step="0.5" min="1" id="wmape-c" value="18.6" /></div>
+                <input type="range" min="5" max="250" step="0.5" id="r-wmape-c" value="18.6" />
+              </div>
+              <div class="sim-field">
+                <div class="sim-field-top"><label>Costo Unitario (USD)</label><input type="number" step="0.5" min="1" id="cost-c" value="6.5" /></div>
+                <input type="range" min="2" max="30" step="0.5" id="r-cost-c" value="6.5" />
+              </div>
+              <div class="sim-score-pill"><span>Puntaje Simulado:</span><strong id="score-c">—</strong></div>
+            </div>
+          </div>
+
+          <div class="sim-live-chart-wrap">
+            <canvas id="chart-sim-live"></canvas>
+          </div>
+
+          <div class="sim-result-banner">
+            <div>
+              <h4 id="simWinnerTitle">★ PRODUCTO GANADOR</h4>
+              <p id="simWinnerDesc">Ajusta los parámetros para simular escenarios.</p>
+            </div>
+            <span class="badge badge-gold" id="simWinnerBadge" style="font-size:0.92rem; padding:8px 16px;">—</span>
+          </div>
+        </div>
+
+        <div class="callout winner">
+          <div class="callout-title">Dictamen Gerencial Definitivo</div>
+          <p><strong>Ganador: Corrector de Postura Inteligente con Sensor Giroscópico de Vibración (96.8 / 100).</strong></p>
+          <ol>
+            <li><strong>Estabilidad en Colombia:</strong> 53/53 semanas activas, 22 departamentos, #1 mundial y menor error (WMAPE 18.6%).</li>
+            <li><strong>Eficiencia Financiera:</strong> Costo unitario de $6.50 USD (menos de la mitad de sus rivales), margen bruto 76.8% y peso &lt;200g.</li>
+            <li><strong>Hoja de Ruta de Expansión:</strong> Escalar en fase 2 con la <strong>Lonchera Eléctrica Dual</strong> (54.3/100, líder mundial sin litio) y en fase 3 con la <strong>Fuente Acero 304</strong> (44.9/100, LTV recurrente por filtros).</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 8. DASHBOARD FINANCIERO INTERACTIVO EN POWER BI (12 MESES)      -->
+    <!-- =============================================================== -->
+    <section class="section-block" id="anexo12m">
+      <div class="section-header">
+        <span class="section-eyebrow">Inteligencia de Negocios · Aplicativo Interactivo Estilo Power BI</span>
+        <h2>Dashboard Financiero Power BI — Top 3 Productos</h2>
+      </div>
+
+      <div class="pbi-canvas" id="pbiApp">
+        <!-- FILA SUPERIOR: TÍTULO + 4 KPIs DINÁMICOS -->
+        <div class="pbi-topbar">
+          <div class="pbi-title-box">
+            <div>
+              <h3>DASHBOARD FINANCIERO<br>TOP 3 PRODUCTOS</h3>
+              <div class="pbi-filter-status" id="pbiFilterStatus">Mostrando: Todos los productos · 12 meses</div>
+            </div>
+            <div class="pbi-toolbar">
+              <button class="pbi-reset-btn" id="pbiResetAll">↺ Limpiar Filtros</button>
+              <button class="pbi-reset-btn" style="background:rgba(255,255,255,0.18); color:#FFF;" onclick="pbiQuickProd('P1')">Solo P1</button>
+              <button class="pbi-reset-btn" style="background:rgba(255,255,255,0.18); color:#FFF;" onclick="pbiQuickProd('P2')">Solo P2</button>
+              <button class="pbi-reset-btn" style="background:rgba(255,255,255,0.18); color:#FFF;" onclick="pbiQuickProd('P3')">Solo P3</button>
+            </div>
+          </div>
+
+          <div class="pbi-kpi">
+            <div class="pbi-kpi-lbl">Total Ingresos</div>
+            <div class="pbi-kpi-val" id="pbiKpiIngresos">$48,848.76</div>
+            <div class="pbi-kpi-sub" id="pbiKpiUds">1,324 unidades</div>
+          </div>
+
+          <div class="pbi-kpi">
+            <div class="pbi-kpi-lbl">Total Gastos</div>
+            <div class="pbi-kpi-val" id="pbiKpiGastos">$32,171.86</div>
+            <div class="pbi-kpi-sub">Producto + Pauta y Com.</div>
+          </div>
+
+          <div class="pbi-kpi">
+            <div class="pbi-kpi-lbl">Resultado Neto</div>
+            <div class="pbi-kpi-val" id="pbiKpiNeto" style="color:#9D174D;">$16,676.90</div>
+            <div class="pbi-kpi-sub">Utilidad Operativa Libre</div>
+          </div>
+
+          <div class="pbi-kpi">
+            <div class="pbi-kpi-lbl">Margen Neto %</div>
+            <div class="pbi-gauge-wrap">
+              <canvas id="pbiGaugeChart"></canvas>
+              <div class="pbi-gauge-text" id="pbiKpiMargen">34.14%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILA DE SEGMENTADORES (SLICERS INTERACTIVOS) -->
+        <div class="pbi-slicers-row">
+          <div class="pbi-slicer">
+            <div class="pbi-slicer-head">
+              <span>📦 Producto</span>
+              <button class="pbi-slicer-clear" onclick="pbiClearSlicer('prod')">Todos</button>
+            </div>
+            <div class="pbi-slicer-list" id="slicer-prod">
+              <label class="pbi-chk"><input type="checkbox" value="P1"> P1: Fuente Mascotas 304</label>
+              <label class="pbi-chk"><input type="checkbox" value="P2"> P2: Lonchera Eléctrica Dual</label>
+              <label class="pbi-chk"><input type="checkbox" value="P3"> P3: Corrector Postura Sensor</label>
+            </div>
+          </div>
+
+          <div class="pbi-slicer">
+            <div class="pbi-slicer-head">
+              <span>📅 Mes (12M)</span>
+              <button class="pbi-slicer-clear" onclick="pbiClearSlicer('mes')">Todos</button>
+            </div>
+            <div class="pbi-slicer-list" id="slicer-mes">
+              <label class="pbi-chk"><input type="checkbox" value="0"> Dic 25</label>
+              <label class="pbi-chk"><input type="checkbox" value="1"> Ene 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="2"> Feb 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="3"> Mar 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="4"> Abr 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="5"> May 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="6"> Jun 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="7"> Jul 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="8"> Ago 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="9"> Sep 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="10"> Oct 26</label>
+              <label class="pbi-chk"><input type="checkbox" value="11"> Nov 26</label>
+            </div>
+          </div>
+
+          <div class="pbi-slicer">
+            <div class="pbi-slicer-head">
+              <span>🌎 Continente</span>
+              <button class="pbi-slicer-clear" onclick="pbiClearSlicer('cont')">Todos</button>
+            </div>
+            <div class="pbi-slicer-list" id="slicer-cont">
+              <label class="pbi-chk"><input type="checkbox" value="Europa"> Europa</label>
+              <label class="pbi-chk"><input type="checkbox" value="América del Norte"> América del Norte</label>
+              <label class="pbi-chk"><input type="checkbox" value="América del Sur"> América del Sur</label>
+              <label class="pbi-chk"><input type="checkbox" value="Asia y M. Oriente"> Asia y M. Oriente</label>
+              <label class="pbi-chk"><input type="checkbox" value="Oceanía y África"> Oceanía y África</label>
+            </div>
+          </div>
+
+          <div class="pbi-slicer">
+            <div class="pbi-slicer-head">
+              <span>🔎 Término Trends</span>
+              <button class="pbi-slicer-clear" onclick="pbiClearSlicer('term')">Todos</button>
+            </div>
+            <div class="pbi-slicer-list" id="slicer-term">
+              <label class="pbi-chk"><input type="checkbox" value="P1"> accesorios mascotas</label>
+              <label class="pbi-chk"><input type="checkbox" value="P2"> lonchera electrica</label>
+              <label class="pbi-chk"><input type="checkbox" value="P3"> corrector postura</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- FILA MEDIA: INGRESOS/GASTOS/NETO MENSUAL + UNIDADES POR CONTINENTE -->
+        <div class="pbi-grid-main">
+          <div class="pbi-visual">
+            <div class="pbi-visual-title">
+              <span>Ingresos, Gastos y Resultado Mensual (USD)</span>
+              <span class="badge badge-purple" id="pbiBadgeBar">12 Meses</span>
+            </div>
+            <div class="pbi-chart-box"><canvas id="pbiBarMensual"></canvas></div>
+          </div>
+
+          <div class="pbi-visual">
+            <div class="pbi-visual-title">
+              <span>Unidades y Cuota % por Continente (12M)</span>
+              <span class="badge badge-pink">AliExpress Global</span>
+            </div>
+            <div class="pbi-chart-box"><canvas id="pbiContChart"></canvas></div>
+          </div>
+        </div>
+
+        <!-- FILA INFERIOR: MAPA COLOMBIA + TABLA MENSUAL + TENDENCIA & RANKING -->
+        <div class="pbi-grid-bottom">
+          <div class="pbi-visual">
+            <div class="pbi-visual-title">
+              <span>Interés por Departamento en Colombia</span>
+              <span class="badge badge-purple">Mapa Vivo</span>
+            </div>
+            <div id="pbiMapColombia" style="width:100%; height:265px;"></div>
+          </div>
+
+          <div class="pbi-visual">
+            <div class="pbi-visual-title">
+              <span>Detalle Financiero Mensual (12 Meses)</span>
+              <span class="badge badge-green">Dinámico</span>
+            </div>
+            <div class="pbi-table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Mes</th><th>Ingresos</th><th>Gastos</th><th>Neto</th><th>Margen</th></tr>
+                </thead>
+                <tbody id="pbiTableMensual"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:14px;">
+            <div class="pbi-visual" style="padding:12px 14px;">
+              <div class="pbi-visual-title" style="margin-bottom:6px;">
+                <span>Tendencia Semanal CO (53 Sem.)</span>
+              </div>
+              <div style="position:relative; height:118px; width:100%;"><canvas id="pbiTrendsChart"></canvas></div>
+            </div>
+
+            <div class="pbi-visual" style="padding:12px 14px; flex:1;">
+              <div class="pbi-visual-title" style="margin-bottom:6px;">
+                <span>Ranking Top 3 Productos</span>
+                <span style="font-size:0.66rem; color:var(--rose-gold); text-transform:none;">(clic para filtrar)</span>
+              </div>
+              <div class="pbi-table-wrap" style="max-height:135px;">
+                <table>
+                  <thead><tr><th>Producto</th><th>Ingresos</th><th>Margen</th></tr></thead>
+                  <tbody id="pbiTableRanking"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ANÁLISIS EJECUTIVO DEL DASHBOARD POWER BI -->
+      <div class="card">
+        <h3>Análisis del Dashboard Financiero Power BI</h3>
+        <p>El tablero interactivo integra el comportamiento financiero de 12 meses (Dic 2025 – Nov 2026) con la demanda geográfica y semanal de Google Trends, permitiendo filtrar en tiempo real por <strong>Producto, Mes, Continente o Término de Búsqueda</strong>:</p>
+        <ul>
+          <li><strong>Consolidado Global (Top 3):</strong> Alcanza <strong>$48,848.76 USD</strong> en ingresos totales, <strong>$32,171.86 USD</strong> en gastos operativos (producto + pauta/comisiones) y un resultado neto libre de <strong>$16,676.90 USD</strong>, con un <strong>Margen Neto consolidado de 34.14%</strong>.</li>
+          <li><strong>Crecimiento Mensual Estable:</strong> El flujo mensual crece de forma sostenida sin caídas estacionales —de $2,389.35 en diciembre de 2025 a $6,224.32 en noviembre de 2026— conservando un margen operativo altamente predecible entre <strong>34.09% y 34.26%</strong> cada mes.</li>
+          <li><strong>Lectura Individual al Filtrar por Producto:</strong> Al seleccionar <strong>Solo P1</strong> (Fuente Acero 304) se obtienen $17,195.70 en ingresos y 31.86% de margen neto; con <strong>Solo P2</strong> (Lonchera Dual) se lidera en ingresos ($17,546.10) y utilidad absoluta ($5,931.90, margen 33.81%); y con <strong>Solo P3</strong> (Corrector Postura) se registra la mayor eficiencia financiera (<strong>37.33% de margen neto</strong>, 504 unidades y liderazgo continuo en las 53 semanas de Colombia).</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- =============================================================== -->
+    <!-- 9. CONCLUSIONES FINANCIERAS                                     -->
+    <!-- =============================================================== -->
+    <section class="section-block" id="conclusiones-financieras">
+      <div class="section-header">
+        <span class="section-eyebrow">Cierre del Ciclo Anual y Defensa Académica</span>
+        <h2>Conclusiones Financieras</h2>
+      </div>
+
+      <div class="card">
+        <div class="kpi-grid" style="margin-bottom:20px;">
+          <div class="kpi-card">
+            <div class="kpi-label">Facturación Bruta 12M</div>
+            <div class="kpi-value">$48,848.76</div>
+            <div class="kpi-sub">1,324 unidades consolidadas</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Utilidad Neta Libre 12M</div>
+            <div class="kpi-value">$16,676.90</div>
+            <div class="kpi-sub">Margen neto consolidado: 34.14%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Mayor Eficiencia de Capital</div>
+            <div class="kpi-value">37.33%</div>
+            <div class="kpi-sub">P3 Corrector (Margen neto más alto)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Multiplicador sobre Capital</div>
+            <div class="kpi-value">13.9x</div>
+            <div class="kpi-sub">Utilidad 12M vs. $1,200 USD iniciales</div>
+          </div>
+        </div>
+
+        <div class="mini-grid">
+          <div class="mini-card">
+            <strong>1. Desempeño Anual Consolidado</strong>
+            <p>En un ciclo completo de 12 meses en Colombia, el portafolio de 3 productos alcanza <strong>1,324 unidades vendidas</strong>, ingresos brutos de <strong>$48,848.76 USD</strong>, costos de producto de $14,736.00 USD, pauta y pasarelas de $17,435.86 USD y una utilidad operativa neta libre de <strong>$16,676.90 USD (34.14%)</strong>.</p>
+          </div>
+          <div class="mini-card">
+            <strong>2. Resiliencia Estacional (Demanda Evergreen)</strong>
+            <p>Los tres productos sostienen un crecimiento orgánico constante de diciembre a noviembre sin sufrir desplomes post-temporada (CV &lt; 0.25), validando la tesis de inversión moderada, constante y libre de especulación viral.</p>
+          </div>
+          <div class="mini-card">
+            <strong>3. Rentabilidad y Rol de Cada Producto</strong>
+            <p><strong>P3 Corrector</strong> lidera en eficiencia y margen neto (37.33% con solo $6.50 de costo); <strong>P2 Lonchera</strong> aporta la mayor utilidad absoluta anual ($5,931.90); y <strong>P1 Fuente 304</strong> ($5,478.20) potencia el LTV mediante recompra mensual de filtros con CAC $0.</p>
+          </div>
+          <div class="mini-card">
+            <strong>4. Disciplina Financiera y Control de Riesgo</strong>
+            <p>Sustituir el CAPEX de inventario por OPEX controlado —gobernado por el <strong>Break-Even ROAS de 1.62x</strong>, la <strong>regla de escalado del 20%</strong> y el monitoreo diario en Power BI— protege el presupuesto inicial de $1,200 USD y asegura flujo de caja positivo.</p>
+          </div>
+        </div>
+
+        <div class="callout winner" style="margin-bottom:16px;">
+          <div class="callout-title">🏆 Conclusión Gerencial Definitiva — ¿Cuál es el Mejor Producto y Por Qué?</div>
+          <p>
+            Con base estricta en los hallazgos técnicos, financieros y estadísticos obtenidos a lo largo de la investigación (53 semanas de series de tiempo en Google Trends, modelos de pronóstico cuantitativo y auditoría NLP de proveedores en AliExpress), se determina que el <strong>mejor producto y alternativa definitiva de lanzamiento</strong> es el <strong>Corrector de Postura Inteligente con Sensor Giroscópico de Vibración (Score Integral: 96.8 / 100)</strong>.
+          </p>
+          <ol style="margin-bottom:10px;">
+            <li><strong>Superioridad Estadística y Menor Volatilidad en Colombia:</strong> Es el único producto con <strong>53 de 53 semanas activas</strong> ininterrumpidas en Colombia (promedio de 58.96 puntos, CV = 0.255, cero semanas en blanco y cobertura en 22 departamentos, posicionando a Colombia como el mercado <strong>#1 a nivel mundial</strong>). Además, registra el menor error de pronóstico del portafolio (<strong>WMAPE = 18.6%</strong> frente a 120.8% en la Lonchera Eléctrica y 199.5% en la Fuente para Mascotas), con una proyección sólida de 51.52 a 50.69 puntos en el horizonte de 4 semanas.</li>
+            <li><strong>Máxima Eficiencia de Capital y Margen Neto Superior:</strong> Su costo unitario en origen de <strong>$6.50 USD</strong> exige menos de la mitad del capital de trabajo frente a sus competidores ($13.50 y $14.50 USD), maximizando el margen bruto al <strong>76.8%</strong> (PVP $27.99 USD) y logrando el <strong>margen operativo neto más alto del ciclo anual (37.33%)</strong> con $5,266.80 USD de utilidad neta sobre 504 unidades.</li>
+            <li><strong>Viabilidad Técnica, Logística y Hoja de Ruta:</strong> Su peso ultraligero (&lt;200g) minimiza el flete aéreo internacional mediante couriers habilitados para su batería de 400 mAh, y las objeciones menores detectadas vía NLP (talla, calibración a 25° y carga inicial) se mitigan preventivamente con una guía audiovisual de 30 segundos. Una vez consolidado el flujo de caja con este producto líder, la expansión natural del portafolio se ejecutará en fase 2 con la <strong>Lonchera Eléctrica Dual</strong> (54.3/100) y en fase 3 con la <strong>Fuente Acero 304</strong> (44.9/100).</li>
+          </ol>
+          <p style="margin:0;">
+            <strong>Síntesis Académica:</strong> Este ejercicio consolida la capacidad analítica y demuestra la correcta aplicación de los métodos cuantitativos en la toma de decisiones gerenciales: al sustituir la intuición por evidencia estadística (regresión lineal, promedio móvil, control de errores WMAPE/MAE/RMSE y disciplina financiera con Break-Even ROAS de 1.62x), se minimiza el riesgo operativo y se garantiza una operación escalable, ética y financieramente sostenible en Colombia.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-page">
+      <strong>Analizando el Éxito: De la Idea al Modelo Predictivo — Cazadores de Productos Ganadores</strong><br>
+      Julieth Yesenia Manjarres Caballero &amp; Laura Saide Ariza Arevalo · Diplomado en Análisis de Datos: Fundamentos y Aplicaciones en Power BI · Universidad del Tolima
+    </footer>
+  </main>
+
+  <script>
+    // =========================================================================
+    // DATOS REALES EXTRAÍDOS DEL EXCEL Y WORD
+    // =========================================================================
+    const SERIES_P1 = [[1, "2025-11-23", 0.0, -5.21, 5.21, 27.1, null, null, 64.0], [2, "2025-11-30", 0.0, -4.88, 4.88, 23.81, null, null, 61.0], [3, "2025-12-07", 0.0, -4.55, 4.55, 20.74, null, null, 50.0], [4, "2025-12-14", 0.0, -4.23, 4.23, 17.88, null, null, 52.0], [5, "2025-12-21", 0.0, -3.9, 3.9, 15.23, 0.0, 0.0, 44.0], [6, "2025-12-28", 0.0, -3.58, 3.58, 12.79, 0.0, 0.0, 32.0], [7, "2026-01-04", 0.0, -3.25, 3.25, 10.57, 0.0, 0.0, 48.0], [8, "2026-01-11", 0.0, -2.93, 2.93, 8.56, 0.0, 0.0, 45.0], [9, "2026-01-18", 0.0, -2.6, 2.6, 6.76, 0.0, 0.0, 45.0], [10, "2026-01-25", 0.0, -2.27, 2.27, 5.17, 0.0, 0.0, 44.0], [11, "2026-02-01", 0.0, -1.95, 1.95, 3.79, 0.0, 0.0, 72.0], [12, "2026-02-08", 0.0, -1.62, 1.62, 2.63, 0.0, 0.0, 100.0], [13, "2026-02-15", 0.0, -1.3, 1.3, 1.68, 0.0, 0.0, 86.0], [14, "2026-02-22", 0.0, -0.97, 0.97, 0.94, 0.0, 0.0, 60.0], [15, "2026-03-01", 0.0, -0.64, 0.64, 0.42, 0.0, 0.0, 42.0], [16, "2026-03-08", 0.0, -0.32, 0.32, 0.1, 0.0, 0.0, 49.0], [17, "2026-03-15", 0.0, 0.01, 0.01, 0.0, 0.0, 0.0, 44.0], [18, "2026-03-22", 0.0, 0.33, 0.33, 0.11, 0.0, 0.0, 44.0], [19, "2026-03-29", 0.0, 0.66, 0.66, 0.43, 0.0, 0.0, 41.0], [20, "2026-04-05", 0.0, 0.98, 0.98, 0.97, 0.0, 0.0, 49.0], [21, "2026-04-12", 0.0, 1.31, 1.31, 1.72, 0.0, 0.0, 61.0], [22, "2026-04-19", 0.0, 1.64, 1.64, 2.67, 0.0, 0.0, 45.0], [23, "2026-04-26", 0.0, 1.96, 1.96, 3.85, 0.0, 0.0, 49.0], [24, "2026-05-03", 0.0, 2.29, 2.29, 5.23, 0.0, 0.0, 66.0], [25, "2026-05-10", 0.0, 2.61, 2.61, 6.83, 0.0, 0.0, 77.0], [26, "2026-05-17", 0.0, 2.94, 2.94, 8.63, 0.0, 0.0, 58.0], [27, "2026-05-24", 0.0, 3.26, 3.26, 10.65, 0.0, 0.0, 68.0], [28, "2026-05-31", 0.0, 3.59, 3.59, 12.89, 0.0, 0.0, 56.0], [29, "2026-06-07", 0.0, 3.92, 3.92, 15.33, 0.0, 0.0, 86.0], [30, "2026-06-14", 0.0, 4.24, 4.24, 17.99, 0.0, 0.0, 92.0], [31, "2026-06-21", 0.0, 4.57, 4.57, 20.86, 0.0, 0.0, 73.0], [32, "2026-06-28", 0.0, 4.89, 4.89, 23.94, 0.0, 0.0, 66.0], [33, "2026-07-05", 0.0, 5.22, 5.22, 27.23, 0.0, 0.0, 52.0], [34, "2026-07-12", 0.0, 5.54, 5.54, 30.74, 0.0, 0.0, 47.0], [35, "2026-07-19", 0.0, 5.87, 5.87, 34.46, 0.0, 0.0, 41.0], [36, "2026-07-26", 0.0, 6.2, 6.2, 38.39, 0.0, 0.0, 46.0], [37, "2026-08-02", 0.0, 6.52, 6.52, 42.53, 0.0, 0.0, 55.0], [38, "2026-08-09", 0.0, 6.85, 6.85, 46.89, 0.0, 0.0, 64.0], [39, "2026-08-16", 0.0, 7.17, 7.17, 51.45, 0.0, 0.0, 50.0], [40, "2026-08-23", 0.0, 7.5, 7.5, 56.23, 0.0, 0.0, 59.0], [41, "2026-08-30", 0.0, 7.82, 7.82, 61.23, 0.0, 0.0, 62.0], [42, "2026-09-06", 0.0, 8.15, 8.15, 66.43, 0.0, 0.0, 48.0], [43, "2026-09-13", 0.0, 8.48, 8.48, 71.85, 0.0, 0.0, 59.0], [44, "2026-09-20", 0.0, 8.8, 8.8, 77.47, 0.0, 0.0, 56.0], [45, "2026-09-27", 0.0, 9.13, 9.13, 83.32, 0.0, 0.0, 35.0], [46, "2026-10-04", 0.0, 9.45, 9.45, 89.37, 0.0, 0.0, 41.0], [47, "2026-10-11", 0.0, 9.78, 9.78, 95.63, 0.0, 0.0, 23.0], [48, "2026-10-18", 0.0, 10.1, 10.1, 102.11, 0.0, 0.0, 32.0], [49, "2026-10-25", 100.0, 10.43, 89.57, 8022.65, 0.0, 100.0, 31.0], [50, "2026-11-01", 0.0, 10.76, 10.76, 115.7, 25.0, 25.0, 34.0], [51, "2026-11-08", 13.0, 11.08, 1.92, 3.68, 25.0, 12.0, 29.0], [52, "2026-11-15", 32.0, 11.41, 20.59, 424.03, 28.25, 3.75, 31.0], [53, "2026-11-22", 28.0, 11.73, 16.27, 264.59, 36.25, 8.25, 31.0], [54, "2026-11-29 (Proy.)", null, 12.06, null, null, null, null, null], [55, "2026-12-06 (Proy.)", null, 12.39, null, null, null, null, null], [56, "2026-12-13 (Proy.)", null, 12.71, null, null, null, null, null], [57, "2026-12-20 (Proy.)", null, 13.04, null, null, null, null, null]];
+    const SERIES_P2 = [[1, "2025-11-23", 0.0, 31.68, 31.68, 1003.71, null, null, 75.0], [2, "2025-11-30", 0.0, 31.21, 31.21, 974.26, null, null, 50.0], [3, "2025-12-07", 0.0, 30.75, 30.75, 945.26, null, null, 42.0], [4, "2025-12-14", 0.0, 30.28, 30.28, 916.69, null, null, 60.0], [5, "2025-12-21", 0.0, 29.81, 29.81, 888.56, 0.0, 0.0, 42.0], [6, "2025-12-28", 63.0, 29.34, 33.66, 1132.96, 0.0, 63.0, 48.0], [7, "2026-01-04", 0.0, 28.87, 28.87, 833.62, 15.75, 15.75, 98.0], [8, "2026-01-11", 0.0, 28.4, 28.4, 806.8, 15.75, 15.75, 81.0], [9, "2026-01-18", 53.0, 27.94, 25.06, 628.2, 15.75, 37.25, 88.0], [10, "2026-01-25", 58.0, 27.47, 30.53, 932.2, 29.0, 29.0, 92.0], [11, "2026-02-01", 100.0, 27.0, 73.0, 5329.02, 27.75, 72.25, 100.0], [12, "2026-02-08", 60.0, 26.53, 33.47, 1120.13, 52.75, 7.25, 83.0], [13, "2026-02-15", 72.0, 26.06, 45.94, 2110.16, 67.75, 4.25, 92.0], [14, "2026-02-22", 63.0, 25.6, 37.4, 1399.11, 72.5, 9.5, 87.0], [15, "2026-03-01", 0.0, 25.13, 25.13, 631.38, 73.75, 73.75, 90.0], [16, "2026-03-08", 59.0, 24.66, 34.34, 1179.3, 48.75, 10.25, 77.0], [17, "2026-03-15", 50.0, 24.19, 25.81, 666.11, 48.5, 1.5, 73.0], [18, "2026-03-22", 0.0, 23.72, 23.72, 562.77, 43.0, 43.0, 83.0], [19, "2026-03-29", 51.0, 23.25, 27.75, 769.81, 27.25, 23.75, 77.0], [20, "2026-04-05", 36.0, 22.79, 13.21, 174.6, 40.0, 4.0, 63.0], [21, "2026-04-12", 0.0, 22.32, 22.32, 498.11, 34.25, 34.25, 81.0], [22, "2026-04-19", 43.0, 21.85, 21.15, 447.31, 21.75, 21.25, 87.0], [23, "2026-04-26", 39.0, 21.38, 17.62, 310.39, 32.5, 6.5, 71.0], [24, "2026-05-03", 0.0, 20.91, 20.91, 437.39, 29.5, 29.5, 58.0], [25, "2026-05-10", 0.0, 20.45, 20.45, 418.03, 20.5, 20.5, 56.0], [26, "2026-05-17", 55.0, 19.98, 35.02, 1226.57, 20.5, 34.5, 79.0], [27, "2026-05-24", 0.0, 19.51, 19.51, 380.62, 23.5, 23.5, 52.0], [28, "2026-05-31", 0.0, 19.04, 19.04, 362.57, 13.75, 13.75, 44.0], [29, "2026-06-07", 0.0, 18.57, 18.57, 344.96, 13.75, 13.75, 58.0], [30, "2026-06-14", 0.0, 18.1, 18.1, 327.79, 13.75, 13.75, 67.0], [31, "2026-06-21", 0.0, 17.64, 17.64, 311.06, 0.0, 0.0, 58.0], [32, "2026-06-28", 0.0, 17.17, 17.17, 294.76, 0.0, 0.0, 54.0], [33, "2026-07-05", 0.0, 16.7, 16.7, 278.91, 0.0, 0.0, 58.0], [34, "2026-07-12", 0.0, 16.23, 16.23, 263.49, 0.0, 0.0, 48.0], [35, "2026-07-19", 0.0, 15.76, 15.76, 248.51, 0.0, 0.0, 69.0], [36, "2026-07-26", 0.0, 15.3, 15.3, 233.97, 0.0, 0.0, 71.0], [37, "2026-08-02", 68.0, 14.83, 53.17, 2827.27, 0.0, 68.0, 81.0], [38, "2026-08-09", 0.0, 14.36, 14.36, 206.2, 17.0, 17.0, 56.0], [39, "2026-08-16", 0.0, 13.89, 13.89, 192.98, 17.0, 17.0, 60.0], [40, "2026-08-23", 0.0, 13.42, 13.42, 180.19, 17.0, 17.0, 65.0], [41, "2026-08-30", 0.0, 12.96, 12.96, 167.84, 17.0, 17.0, 92.0], [42, "2026-09-06", 0.0, 12.49, 12.49, 155.93, 0.0, 0.0, 83.0], [43, "2026-09-13", 45.0, 12.02, 32.98, 1087.74, 0.0, 45.0, 60.0], [44, "2026-09-20", 0.0, 11.55, 11.55, 133.42, 11.25, 11.25, 48.0], [45, "2026-09-27", 54.0, 11.08, 42.92, 1841.89, 11.25, 42.75, 71.0], [46, "2026-10-04", 0.0, 10.61, 10.61, 112.67, 24.75, 24.75, 71.0], [47, "2026-10-11", 0.0, 10.15, 10.15, 102.95, 24.75, 24.75, 58.0], [48, "2026-10-18", 0.0, 9.68, 9.68, 93.67, 13.5, 13.5, 62.0], [49, "2026-10-25", 0.0, 9.21, 9.21, 84.83, 13.5, 13.5, 50.0], [50, "2026-11-01", 0.0, 8.74, 8.74, 76.42, 0.0, 0.0, 79.0], [51, "2026-11-08", 9.0, 8.27, 0.73, 0.53, 0.0, 9.0, 50.0], [52, "2026-11-15", 25.0, 7.81, 17.19, 295.64, 2.25, 22.75, 77.0], [53, "2026-11-22", 31.0, 7.34, 23.66, 559.91, 8.5, 22.5, 79.0], [54, "2026-11-29 (Proy.)", null, 6.87, null, null, null, null, null], [55, "2026-12-06 (Proy.)", null, 6.4, null, null, null, null, null], [56, "2026-12-13 (Proy.)", null, 5.93, null, null, null, null, null], [57, "2026-12-20 (Proy.)", null, 5.46, null, null, null, null, null]];
+    const SERIES_P3 = [[1, "2025-11-23", 41.0, 66.13, 25.13, 631.41, null, null, 47.0], [2, "2025-11-30", 71.0, 65.85, 5.15, 26.5, null, null, 62.0], [3, "2025-12-07", 55.0, 65.58, 10.58, 111.87, null, null, 56.0], [4, "2025-12-14", 74.0, 65.3, 8.7, 75.67, null, null, 50.0], [5, "2025-12-21", 46.0, 65.03, 19.03, 361.97, 60.25, 14.25, 49.0], [6, "2025-12-28", 65.0, 64.75, 0.25, 0.06, 61.5, 3.5, 55.0], [7, "2026-01-04", 100.0, 64.47, 35.53, 1262.08, 60.0, 40.0, 65.0], [8, "2026-01-11", 65.0, 64.2, 0.8, 0.64, 71.25, 6.25, 57.0], [9, "2026-01-18", 90.0, 63.92, 26.08, 680.01, 69.0, 21.0, 61.0], [10, "2026-01-25", 65.0, 63.65, 1.35, 1.83, 80.0, 15.0, 68.0], [11, "2026-02-01", 67.0, 63.37, 3.63, 13.16, 80.0, 13.0, 69.0], [12, "2026-02-08", 22.0, 63.1, 41.1, 1688.9, 71.75, 49.75, 68.0], [13, "2026-02-15", 62.0, 62.82, 0.82, 0.67, 61.0, 1.0, 78.0], [14, "2026-02-22", 58.0, 62.55, 4.55, 20.66, 54.0, 4.0, 66.0], [15, "2026-03-01", 73.0, 62.27, 10.73, 115.14, 52.25, 20.75, 68.0], [16, "2026-03-08", 51.0, 61.99, 10.99, 120.87, 53.75, 2.75, 68.0], [17, "2026-03-15", 56.0, 61.72, 5.72, 32.7, 61.0, 5.0, 72.0], [18, "2026-03-22", 51.0, 61.44, 10.44, 109.05, 59.5, 8.5, 77.0], [19, "2026-03-29", 74.0, 61.17, 12.83, 164.68, 57.75, 16.25, 79.0], [20, "2026-04-05", 51.0, 60.89, 9.89, 97.84, 58.0, 7.0, 80.0], [21, "2026-04-12", 48.0, 60.62, 12.62, 159.16, 58.0, 10.0, 90.0], [22, "2026-04-19", 73.0, 60.34, 12.66, 160.27, 56.0, 17.0, 94.0], [23, "2026-04-26", 69.0, 60.06, 8.94, 79.84, 61.5, 7.5, 87.0], [24, "2026-05-03", 64.0, 59.79, 4.21, 17.73, 60.25, 3.75, 100.0], [25, "2026-05-10", 68.0, 59.51, 8.49, 72.02, 63.5, 4.5, 86.0], [26, "2026-05-17", 78.0, 59.24, 18.76, 352.02, 68.5, 9.5, 65.0], [27, "2026-05-24", 45.0, 58.96, 13.96, 194.94, 69.75, 24.75, 61.0], [28, "2026-05-31", 81.0, 58.69, 22.31, 497.88, 63.75, 17.25, 65.0], [29, "2026-06-07", 50.0, 58.41, 8.41, 70.75, 68.0, 18.0, 68.0], [30, "2026-06-14", 55.0, 58.14, 3.14, 9.83, 63.5, 8.5, 59.0], [31, "2026-06-21", 37.0, 57.86, 20.86, 435.13, 57.75, 20.75, 46.0], [32, "2026-06-28", 57.0, 57.58, 0.58, 0.34, 55.75, 1.25, 49.0], [33, "2026-07-05", 75.0, 57.31, 17.69, 312.98, 49.75, 25.25, 62.0], [34, "2026-07-12", 49.0, 57.03, 8.03, 64.53, 56.0, 7.0, 54.0], [35, "2026-07-19", 92.0, 56.76, 35.24, 1242.04, 54.5, 37.5, 62.0], [36, "2026-07-26", 74.0, 56.48, 17.52, 306.89, 68.25, 5.75, 62.0], [37, "2026-08-02", 51.0, 56.21, 5.21, 27.11, 72.5, 21.5, 54.0], [38, "2026-08-09", 50.0, 55.93, 5.93, 35.17, 66.5, 16.5, 54.0], [39, "2026-08-16", 34.0, 55.66, 21.66, 468.94, 66.75, 32.75, 62.0], [40, "2026-08-23", 60.0, 55.38, 4.62, 21.35, 52.25, 7.75, 61.0], [41, "2026-08-30", 52.0, 55.1, 3.1, 9.63, 48.75, 3.25, 61.0], [42, "2026-09-06", 64.0, 54.83, 9.17, 84.12, 49.0, 15.0, 64.0], [43, "2026-09-13", 69.0, 54.55, 14.45, 208.73, 52.5, 16.5, 60.0], [44, "2026-09-20", 55.0, 54.28, 0.72, 0.52, 61.25, 6.25, 69.0], [45, "2026-09-27", 47.0, 54.0, 7.0, 49.02, 60.0, 13.0, 57.0], [46, "2026-10-04", 59.0, 53.73, 5.27, 27.82, 58.75, 0.25, 59.0], [47, "2026-10-11", 46.0, 53.45, 7.45, 55.51, 57.5, 11.5, 53.0], [48, "2026-10-18", 50.0, 53.17, 3.17, 10.08, 51.75, 1.75, 49.0], [49, "2026-10-25", 41.0, 52.9, 11.9, 141.59, 50.5, 9.5, 51.0], [50, "2026-11-01", 50.0, 52.62, 2.62, 6.88, 49.0, 1.0, 47.0], [51, "2026-11-08", 58.0, 52.35, 5.65, 31.95, 46.75, 11.25, 53.0], [52, "2026-11-15", 46.0, 52.07, 6.07, 36.87, 49.75, 3.75, 54.0], [53, "2026-11-22", 41.0, 51.8, 10.8, 116.57, 48.75, 7.75, 52.0], [54, "2026-11-29 (Proy.)", null, 51.52, null, null, null, null, null], [55, "2026-12-06 (Proy.)", null, 51.25, null, null, null, null, null], [56, "2026-12-13 (Proy.)", null, 50.97, null, null, null, null, null], [57, "2026-12-20 (Proy.)", null, 50.69, null, null, null, null, null]];
+    const COUNTRIES_P1 = [["Chile", 100], ["Argentina", 82], ["Uruguay", 77], ["Colombia", 67], ["México", 59], ["Costa Rica", 57], ["España", 39], ["El Salvador", 39], ["Perú", 38], ["China", 37], ["Ecuador", 34], ["Paraguay", 34], ["Bolivia", 29], ["Venezuela", 20], ["Países Bajos", 6], ["Canadá", 4], ["Reino Unido", 4], ["Estados Unidos", 4], ["Vietnam", 3], ["Brasil", 2], ["Alemania", 2], ["Francia", 2], ["Indonesia", 2], ["Turquía", 2], ["India", 1], ["Japón", 1]];
+    const COUNTRIES_P2 = [["Chile", 100], ["Colombia", 95], ["Panamá", 85], ["El Salvador", 55], ["Ecuador", 50], ["México", 47], ["Costa Rica", 36], ["Guatemala", 34], ["Honduras", 32], ["Bolivia", 26], ["Paraguay", 26], ["Venezuela", 22], ["Argentina", 19], ["República Dominicana", 17], ["Perú", 16], ["Estados Unidos", 5], ["España", 4], ["Canadá", 1]];
+    const COUNTRIES_P3 = [["Colombia", 100], ["Chile", 67], ["Venezuela", 61], ["Perú", 57], ["Paraguay", 56], ["Guatemala", 44], ["Ecuador", 43], ["Uruguay", 42], ["México", 37], ["Cuba", 31], ["Costa Rica", 30], ["Panamá", 29], ["El Salvador", 28], ["Argentina", 26], ["Honduras", 24], ["Nicaragua", 22], ["España", 19], ["Bolivia", 18], ["República Dominicana", 11], ["Santa Elena", 4], ["Portugal", 3], ["Países Bajos", 2], ["Estados Unidos", 2], ["Australia", 1], ["Canadá", 1], ["Alemania", 1], ["Italia", 1], ["Brasil", 0], ["Francia", 0], ["Reino Unido", 0], ["India", 0], ["Japón", 0], ["Polonia", 0]];
+    const COMP_CO = [["2025-11-23", 0, 0, 41], ["2025-11-30", 0, 0, 71], ["2025-12-07", 0, 0, 55], ["2025-12-14", 0, 0, 74], ["2025-12-21", 0, 0, 46], ["2025-12-28", 0, 0, 65], ["2026-01-04", 0, 0, 100], ["2026-01-11", 0, 0, 65], ["2026-01-18", 0, 0, 90], ["2026-01-25", 0, 0, 65], ["2026-02-01", 0, 0, 67], ["2026-02-08", 0, 0, 22], ["2026-02-15", 0, 0, 62], ["2026-02-22", 0, 0, 58], ["2026-03-01", 0, 0, 73], ["2026-03-08", 0, 0, 51], ["2026-03-15", 0, 0, 56], ["2026-03-22", 0, 0, 51], ["2026-03-29", 0, 0, 74], ["2026-04-05", 0, 0, 51], ["2026-04-12", 0, 0, 48], ["2026-04-19", 0, 0, 73], ["2026-04-26", 0, 0, 69], ["2026-05-03", 0, 0, 64], ["2026-05-10", 0, 0, 68], ["2026-05-17", 0, 0, 78], ["2026-05-24", 0, 0, 45], ["2026-05-31", 0, 0, 81], ["2026-06-07", 0, 0, 50], ["2026-06-14", 0, 0, 55], ["2026-06-21", 0, 0, 37], ["2026-06-28", 0, 0, 57], ["2026-07-05", 0, 0, 75], ["2026-07-12", 0, 0, 49], ["2026-07-19", 0, 0, 92], ["2026-07-26", 0, 0, 74], ["2026-08-02", 0, 0, 51], ["2026-08-09", 0, 0, 50], ["2026-08-16", 0, 0, 34], ["2026-08-23", 0, 0, 60], ["2026-08-30", 0, 0, 52], ["2026-09-06", 0, 0, 64], ["2026-09-13", 0, 0, 69], ["2026-09-20", 0, 0, 55], ["2026-09-27", 0, 0, 47], ["2026-10-04", 0, 0, 59], ["2026-10-11", 0, 0, 46], ["2026-10-18", 0, 0, 50], ["2026-10-25", 25, 0, 41], ["2026-11-01", 0, 0, 50], ["2026-11-08", 3, 0, 58], ["2026-11-15", 8, 0, 46], ["2026-11-22", 8, 0, 40]];
+    const COMP_WW = [["2025-11-23", 34, 0, 47], ["2025-11-30", 32, 0, 62], ["2025-12-07", 26, 0, 56], ["2025-12-14", 27, 0, 50], ["2025-12-21", 23, 0, 49], ["2025-12-28", 16, 0, 55], ["2026-01-04", 25, 0, 65], ["2026-01-11", 23, 0, 57], ["2026-01-18", 23, 0, 61], ["2026-01-25", 23, 0, 68], ["2026-02-01", 38, 0, 69], ["2026-02-08", 52, 0, 68], ["2026-02-15", 45, 0, 78], ["2026-02-22", 31, 0, 66], ["2026-03-01", 22, 0, 68], ["2026-03-08", 26, 0, 68], ["2026-03-15", 23, 0, 72], ["2026-03-22", 23, 0, 77], ["2026-03-29", 21, 0, 79], ["2026-04-05", 26, 0, 80], ["2026-04-12", 32, 0, 90], ["2026-04-19", 23, 0, 94], ["2026-04-26", 26, 0, 87], ["2026-05-03", 35, 0, 100], ["2026-05-10", 40, 0, 86], ["2026-05-17", 30, 0, 65], ["2026-05-24", 36, 0, 61], ["2026-05-31", 29, 0, 65], ["2026-06-07", 45, 0, 68], ["2026-06-14", 48, 0, 59], ["2026-06-21", 38, 0, 46], ["2026-06-28", 35, 0, 49], ["2026-07-05", 27, 0, 62], ["2026-07-12", 24, 0, 54], ["2026-07-19", 21, 0, 62], ["2026-07-26", 24, 0, 62], ["2026-08-02", 29, 0, 54], ["2026-08-09", 34, 0, 54], ["2026-08-16", 26, 0, 62], ["2026-08-23", 31, 0, 61], ["2026-08-30", 32, 0, 61], ["2026-09-06", 25, 0, 64], ["2026-09-13", 31, 0, 60], ["2026-09-20", 29, 0, 69], ["2026-09-27", 18, 0, 57], ["2026-10-04", 21, 0, 59], ["2026-10-11", 12, 0, 53], ["2026-10-18", 16, 0, 49], ["2026-10-25", 16, 0, 51], ["2026-11-01", 18, 0, 47], ["2026-11-08", 15, 0, 53], ["2026-11-15", 16, 0, 54], ["2026-11-22", 16, 0, 52]];
+    const ES_TO_EN = {"Chile": "Chile", "Argentina": "Argentina", "Uruguay": "Uruguay", "Colombia": "Colombia", "México": "Mexico", "Costa Rica": "Costa Rica", "España": "Spain", "El Salvador": "El Salvador", "Perú": "Peru", "China": "China", "Ecuador": "Ecuador", "Paraguay": "Paraguay", "Bolivia": "Bolivia", "Venezuela": "Venezuela", "Países Bajos": "Netherlands", "Canadá": "Canada", "Reino Unido": "United Kingdom", "Estados Unidos": "United States", "Vietnam": "Vietnam", "Brasil": "Brazil", "Alemania": "Germany", "Francia": "France", "Indonesia": "Indonesia", "Turquía": "Turkey", "India": "India", "Japón": "Japan", "Panamá": "Panama", "Guatemala": "Guatemala", "Honduras": "Honduras", "República Dominicana": "Dominican Republic", "Cuba": "Cuba", "Nicaragua": "Nicaragua", "Santa Elena": "Saint Helena", "Portugal": "Portugal", "Australia": "Australia", "Italia": "Italy", "Polonia": "Poland"};
+
+    const COLORS = {
+      purpleDeep: '#3B0764',
+      purpleMid: '#7E22CE',
+      pinkMid: '#EC4899',
+      roseGold: '#B76E79',
+      lilac: '#A855F7',
+      teal: '#0D9488',
+      amber: '#D97706'
+    };
+
+    Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+    Chart.defaults.color = '#4C1D95';
+
+    // =========================================================================
+    // RENDERIZADO DE TABLAS 53+4 SEMANAS
+    // =========================================================================
+    function fmt(v) { return v === null || v === undefined ? '—' : Number(v).toFixed(2); }
+    function renderSeriesTable(id, data) {
+      const tbody = document.querySelector(`#${id} tbody`);
+      if (!tbody) return;
+      tbody.innerHTML = data.map(r => `
+        <tr class="${r[0] >= 54 ? 'projected-row' : ''}">
+          <td><strong>${r[0]}</strong></td>
+          <td>${r[1]}</td>
+          <td>${r[2] === null ? '<em>Proy.</em>' : r[2]}</td>
+          <td><strong>${fmt(r[3])}</strong></td>
+          <td>${fmt(r[4])}</td>
+          <td>${fmt(r[5])}</td>
+          <td>${fmt(r[6])}</td>
+          <td>${fmt(r[7])}</td>
+          <td>${r[8] === null ? '—' : r[8]}</td>
+        </tr>`).join('');
+    }
+    renderSeriesTable('tbl-series-p1', SERIES_P1);
+    renderSeriesTable('tbl-series-p2', SERIES_P2);
+    renderSeriesTable('tbl-series-p3', SERIES_P3);
+
+    // =========================================================================
+    // GRÁFICAS GOOGLE TRENDS (FIGURAS 1, 3, 5)
+    // =========================================================================
+    function buildTrendChart(canvasId, series, labelCO) {
+      const s53 = series.slice(0, 53);
+      new Chart(document.getElementById(canvasId), {
+        type: 'line',
+        data: {
+          labels: s53.map(r => r[1]),
+          datasets: [
+            {
+              label: labelCO + ' (Colombia)',
+              data: s53.map(r => r[2]),
+              borderColor: COLORS.pinkMid,
+              backgroundColor: 'rgba(236, 72, 153, 0.14)',
+              borderWidth: 2.5,
+              fill: true,
+              tension: 0.25,
+              pointRadius: 2
+            },
+            {
+              label: 'Todo el mundo (Worldwide)',
+              data: s53.map(r => r[8]),
+              borderColor: COLORS.purpleMid,
+              borderDash: [6, 4],
+              borderWidth: 2.2,
+              fill: false,
+              tension: 0.25,
+              pointRadius: 1.5
+            }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: {
+            y: { min: 0, max: 105, title: { display: true, text: 'Índice de interés (0–100)' } },
+            x: { ticks: { maxTicksLimit: 10 } }
+          }
+        }
+      });
+    }
+    buildTrendChart('chart-gt-p1', SERIES_P1, 'P1 Mascotas');
+    buildTrendChart('chart-gt-p2', SERIES_P2, 'P2 Lonchera');
+    buildTrendChart('chart-gt-p3', SERIES_P3, 'P3 Corrector');
+
+    // =========================================================================
+    // MAPAS MUNDIALES INTERACTIVOS (PLOTLY) + BARRAS DEPARTAMENTOS CO
+    // =========================================================================
+    function buildWorldMap(divId, countries) {
+      const locs = countries.map(c => ES_TO_EN[c[0]] || c[0]);
+      const vals = countries.map(c => c[1]);
+      const texts = countries.map(c => `${c[0]}: ${c[1]} pts`);
+      Plotly.newPlot(divId, [{
+        type: 'choropleth',
+        locationmode: 'country names',
+        locations: locs,
+        z: vals,
+        text: texts,
+        hoverinfo: 'text',
+        colorscale: [[0, '#FCE7F3'], [0.4, '#F472B6'], [0.75, '#9333EA'], [1, '#3B0764']],
+        zmin: 0, zmax: 100,
+        colorbar: { thickness: 12, len: 0.8, title: 'Índice' }
+      }], {
+        margin: { t: 10, b: 10, l: 5, r: 5 },
+        geo: { projection: { type: 'natural earth' }, showframe: false, bgcolor: 'rgba(0,0,0,0)' },
+        paper_bgcolor: 'rgba(0,0,0,0)'
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    buildWorldMap('map-ww-p1', COUNTRIES_P1);
+    buildWorldMap('map-ww-p2', COUNTRIES_P2);
+    buildWorldMap('map-ww-p3', COUNTRIES_P3);
+
+    function buildDeptoBar(canvasId, labels, values) {
+      new Chart(document.getElementById(canvasId), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Índice Colombia (0–100)',
+            data: values,
+            backgroundColor: values.map(v => v >= 80 ? '#581C87' : v >= 60 ? '#A855F7' : '#F472B6'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true, maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: { x: { min: 0, max: 105 } }
+        }
+      });
+    }
+
+    buildDeptoBar('chart-co-p1', ['Bogotá','Cundinamarca','Antioquia','Valle del Cauca'], [100,76,69,59]);
+    buildDeptoBar('chart-co-p2', ['Córdoba','Cundinamarca','Meta','Bogotá','Tolima','Valle del Cauca','Santander','Atlántico','Antioquia'], [100,78,76,72,61,54,41,31,30]);
+    buildDeptoBar('chart-co-p3',
+      ['Huila','Boyacá','Nariño','Casanare','Cundinamarca','N. Santander','Risaralda','Caldas','Bogotá','Quindío','Tolima','Antioquia','Santander','Meta','La Guajira','Valle','Cauca','Atlántico','Bolívar','Magdalena','Cesar','Córdoba'],
+      [100,90,75,71,69,68,68,64,64,64,64,63,63,60,59,58,53,39,39,38,35,32]
+    );
+
+    // =========================================================================
+    // GRÁFICAS COMPARATIVO CRUZADO (FIGURAS 7A, 7B, 8)
+    // =========================================================================
+    function buildCompChart(canvasId, rows) {
+      new Chart(document.getElementById(canvasId), {
+        type: 'line',
+        data: {
+          labels: rows.map(r => r[0]),
+          datasets: [
+            { label: 'P1 Accesorios Mascotas', data: rows.map(r => r[1]), borderColor: '#3B82F6', borderWidth: 2, tension: 0.2, pointRadius: 1.5 },
+            { label: 'P2 Lonchera Eléctrica*', data: rows.map(r => r[2]), borderColor: '#EF4444', borderDash: [4,4], borderWidth: 2, pointRadius: 0 },
+            { label: 'P3 Corrector Postura', data: rows.map(r => r[3]), borderColor: '#EC4899', backgroundColor: 'rgba(236,72,153,0.1)', fill: true, borderWidth: 2.5, tension: 0.2, pointRadius: 1.5 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: { y: { min: 0, max: 105 }, x: { ticks: { maxTicksLimit: 8 } } }
+        }
+      });
+    }
+    buildCompChart('chart-comp-co', COMP_CO);
+    buildCompChart('chart-comp-ww', COMP_WW);
+
+    const DEPTOS_21 = ['Bogotá','Antioquia','Cundinamarca','Valle del Cauca','Atlántico','Bolívar','Boyacá','Caldas','Casanare','Cauca','Cesar','Córdoba','Huila','Magdalena','Meta','Nariño','N. Santander','Quindío','Risaralda','Santander','Tolima'];
+    const P3_SHARE = [81,86,86,87,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100,100];
+    const P1_SHARE = [19,14,14,13,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0];
+    new Chart(document.getElementById('chart-comp-deptos'), {
+      type: 'bar',
+      data: {
+        labels: DEPTOS_21,
+        datasets: [
+          { label: 'Corrector Postura (%)', data: P3_SHARE, backgroundColor: '#7E22CE', borderRadius: 4 },
+          { label: 'Accesorios Mascotas (%)', data: P1_SHARE, backgroundColor: '#F472B6', borderRadius: 4 }
+        ]
+      },
+      options: {
+        indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+        scales: { x: { stacked: true, max: 100 }, y: { stacked: true } }
+      }
+    });
+
+    // =========================================================================
+    // GRÁFICAS DE PRONÓSTICOS (FIGURA 9)
+    // =========================================================================
+    function buildForecastChart(canvasId, series) {
+      new Chart(document.getElementById(canvasId), {
+        type: 'line',
+        data: {
+          labels: series.map(r => 'S' + r[0]),
+          datasets: [
+            { label: 'Real CO (CSV)', data: series.map(r => r[2]), borderColor: '#3B0764', borderWidth: 2.2, tension: 0.2, pointRadius: 2 },
+            { label: 'Regresión Lineal (53+4 sem.)', data: series.map(r => r[3]), borderColor: '#EC4899', borderDash: [6,4], borderWidth: 2.5, pointRadius: 0 },
+            { label: 'Promedio Móvil (k=4)', data: series.map(r => r[6]), borderColor: '#0D9488', borderWidth: 2, tension: 0.2, pointRadius: 0 }
+          ]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          scales: { y: { min: 0, max: 105 }, x: { ticks: { maxTicksLimit: 12 } } }
+        }
+      });
+    }
+    buildForecastChart('chart-fc-p1', SERIES_P1);
+    buildForecastChart('chart-fc-p2', SERIES_P2);
+    buildForecastChart('chart-fc-p3', SERIES_P3);
+
+    // =========================================================================
+    // GRÁFICA SCORE VS WMAPE (FIGURA 10)
+    // =========================================================================
+    new Chart(document.getElementById('chart-score-wmape'), {
+      type: 'bar',
+      data: {
+        labels: ['P1: Fuente Mascotas 304', 'P2: Lonchera Eléctrica Dual', 'P3: Corrector Postura Sensor'],
+        datasets: [
+          { label: 'Score Integral (0–100)', data: [44.9, 54.3, 96.8], backgroundColor: ['#C084FC', '#A855F7', '#581C87'], borderRadius: 8, yAxisID: 'y' },
+          { label: 'Error WMAPE (%) — Menor es mejor', data: [199.5, 120.8, 18.6], backgroundColor: ['#FDA4AF', '#FB7185', '#10B981'], borderRadius: 8, yAxisID: 'y1' }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: {
+          y: { position: 'left', min: 0, max: 110, title: { display: true, text: 'Score (0–100)' } },
+          y1: { position: 'right', min: 0, max: 220, grid: { drawOnChartArea: false }, title: { display: true, text: 'WMAPE (%)' } }
+        }
+      }
+    });
+
+    // =========================================================================
+    // MOTOR INTERACTIVO ESTILO POWER BI (FILTROS CRUZADOS EN TIEMPO REAL)
+    // =========================================================================
+    const PBI_MESES = ['Dic 25','Ene 26','Feb 26','Mar 26','Abr 26','May 26','Jun 26','Jul 26','Ago 26','Sep 26','Oct 26','Nov 26'];
+    const PBI_PRODS = {
+      P1: {
+        name: 'P1: Fuente Mascotas 304', short: 'P1 Fuente 304', color: '#3B0764',
+        // [unidades, ingresos, gastos (prod+pauta), neto]
+        monthly: [
+          [22,879.78,599.50,280.28],[24,959.76,654.00,305.76],[25,999.75,681.25,318.50],
+          [28,1119.72,763.00,356.72],[30,1199.70,817.50,382.20],[34,1359.66,926.50,433.16],
+          [35,1399.65,953.75,445.90],[38,1519.62,1035.50,484.12],[42,1679.58,1144.50,535.08],
+          [46,1839.54,1253.50,586.04],[50,1999.50,1362.50,637.00],[56,2239.44,1526.00,713.44]
+        ],
+        cont: { 'Europa':[3800,38], 'América del Norte':[3100,31], 'América del Sur':[1600,16], 'Asia y M. Oriente':[1000,10], 'Oceanía y África':[500,5] },
+        deptos: { 'Bogotá':100, 'Cundinamarca':76, 'Antioquia':69, 'Valle del Cauca':59 },
+        trends: SERIES_P1.slice(0,53).map(r => r[2])
+      },
+      P2: {
+        name: 'P2: Lonchera Eléctrica Dual', short: 'P2 Lonchera Dual', color: '#A855F7',
+        monthly: [
+          [18,809.82,536.04,273.78],[22,989.78,655.16,334.62],[24,1079.76,714.72,365.04],
+          [26,1169.74,774.28,395.46],[28,1259.72,833.84,425.88],[30,1349.70,893.40,456.30],
+          [32,1439.68,952.96,486.72],[35,1574.65,1042.30,532.35],[38,1709.62,1131.64,577.98],
+          [42,1889.58,1250.76,638.82],[45,2024.55,1340.10,684.45],[50,2249.50,1489.00,760.50]
+        ],
+        cont: { 'Europa':[2880,36], 'América del Norte':[2640,33], 'América del Sur':[1520,19], 'Asia y M. Oriente':[640,8], 'Oceanía y África':[320,4] },
+        deptos: { 'Córdoba':100, 'Cundinamarca':78, 'Meta':76, 'Bogotá':72, 'Tolima':61, 'Valle del Cauca':54, 'Santander':41, 'Atlántico':31, 'Antioquia':30 },
+        trends: SERIES_P2.slice(0,53).map(r => r[2])
+      },
+      P3: {
+        name: 'P3: Corrector Postura Sensor', short: 'P3 Corrector Sensor', color: '#EC4899',
+        monthly: [
+          [25,699.75,438.50,261.25],[32,895.68,561.28,334.40],[30,839.70,526.20,313.50],
+          [34,951.66,596.36,355.30],[36,1007.64,631.44,376.20],[40,1119.60,701.60,418.00],
+          [42,1175.58,736.68,438.90],[45,1259.55,789.30,470.25],[50,1399.50,877.00,522.50],
+          [52,1455.48,912.08,543.40],[56,1567.44,982.24,585.20],[62,1735.38,1087.48,647.90]
+        ],
+        cont: { 'Europa':[3400,34], 'América del Norte':[3700,37], 'América del Sur':[1700,17], 'Asia y M. Oriente':[800,8], 'Oceanía y África':[400,4] },
+        deptos: {
+          'Huila':100,'Boyacá':90,'Nariño':75,'Casanare':71,'Cundinamarca':69,'Norte de Santander':68,'Risaralda':68,
+          'Caldas':64,'Bogotá':64,'Quindío':64,'Tolima':64,'Antioquia':63,'Santander':63,'Meta':60,'La Guajira':59,
+          'Valle del Cauca':58,'Cauca':53,'Atlántico':39,'Bolívar':39,'Magdalena':38,'Cesar':35,'Córdoba':32
+        },
+        trends: SERIES_P3.slice(0,53).map(r => r[2])
+      }
+    };
+
+    const CO_COORDS = {
+      'Bogotá':[4.71,-74.07],'Cundinamarca':[5.02,-74.03],'Antioquia':[6.25,-75.56],'Valle del Cauca':[3.45,-76.53],
+      'Córdoba':[8.75,-75.88],'Meta':[4.14,-73.63],'Tolima':[4.44,-75.23],'Santander':[7.12,-73.12],
+      'Atlántico':[10.96,-74.80],'Huila':[2.93,-75.28],'Boyacá':[5.53,-73.36],'Nariño':[1.21,-77.28],
+      'Casanare':[5.33,-72.39],'Norte de Santander':[7.89,-72.50],'Risaralda':[4.81,-75.69],'Caldas':[5.07,-75.52],
+      'Quindío':[4.53,-75.68],'La Guajira':[11.54,-72.91],'Cauca':[2.44,-76.61],'Bolívar':[10.39,-75.48],
+      'Magdalena':[11.24,-74.20],'Cesar':[10.46,-73.25]
+    };
+
+    const ALL_CONTS = ['Europa','América del Norte','América del Sur','Asia y M. Oriente','Oceanía y África'];
+    const pbiFmtUSD = v => '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+    // Inicializar gráficas vacías del Dashboard Power BI
+    const pbiGauge = new Chart(document.getElementById('pbiGaugeChart'), {
+      type: 'doughnut',
+      data: {
+        datasets: [{ data: [34.14, 65.86], backgroundColor: ['#7E22CE', '#F3E8FF'], borderWidth: 0 }]
+      },
+      options: {
+        rotation: -90, circumference: 180, cutout: '72%',
+        responsive: true, maintainAspectRatio: false,
+        plugins: { legend: { display: false }, tooltip: { enabled: false } }
+      }
+    });
+
+    const pbiBarChart = new Chart(document.getElementById('pbiBarMensual'), {
+      type: 'bar',
+      data: { labels: [], datasets: [
+        { label: 'Total Ingresos', data: [], backgroundColor: '#7E22CE', borderRadius: 4 },
+        { label: 'Total Gastos', data: [], backgroundColor: '#C084FC', borderRadius: 4 },
+        { label: 'Resultado Neto', data: [], backgroundColor: '#EC4899', borderRadius: 4 }
+      ]},
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: { y: { beginAtZero: true, title: { display: true, text: 'USD' } } },
+        plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
+      }
+    });
+
+    const pbiContChart = new Chart(document.getElementById('pbiContChart'), {
+      type: 'bar',
+      data: { labels: [], datasets: [] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          y: { position: 'left', beginAtZero: true, title: { display: true, text: 'Unidades 12M' } },
+          y1: { position: 'right', min: 0, max: 45, grid: { drawOnChartArea: false }, title: { display: true, text: 'Cuota %' } }
+        },
+        plugins: { legend: { position: 'top', labels: { boxWidth: 10, font: { size: 10 } } } }
+      }
+    });
+
+    const pbiTrendsChart = new Chart(document.getElementById('pbiTrendsChart'), {
+      type: 'line',
+      data: { labels: SERIES_P1.slice(0,53).map(r => r[1]), datasets: [] },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        interaction: { mode: 'index', intersect: false },
+        scales: { y: { min: 0, max: 105, ticks: { stepSize: 50, font: { size: 10 } } }, x: { ticks: { maxTicksLimit: 4, font: { size: 9 } } } },
+        plugins: { legend: { display: true, position: 'top', labels: { boxWidth: 8, font: { size: 9 } } } }
+      }
+    });
+
+    function getChecked(containerId) {
+      return [...document.querySelectorAll(`#${containerId} input:checked`)].map(i => i.value);
+    }
+
+    function updatePowerBI() {
+      // Marcar visualmente checkboxes activos
+      document.querySelectorAll('.pbi-chk').forEach(lbl => {
+        lbl.classList.toggle('checked', lbl.querySelector('input').checked);
+      });
+
+      const selProd = getChecked('slicer-prod');
+      const selTerm = getChecked('slicer-term');
+      const selMesIdx = getChecked('slicer-mes').map(Number);
+      const selCont = getChecked('slicer-cont');
+
+      // Productos activos (intersección lógica si ambos Producto y Término están marcados)
+      let activeProds = ['P1', 'P2', 'P3'];
+      if (selProd.length && selTerm.length) {
+        const inter = selProd.filter(p => selTerm.includes(p));
+        activeProds = inter.length ? inter : selProd;
+      } else if (selProd.length) {
+        activeProds = selProd;
+      } else if (selTerm.length) {
+        activeProds = selTerm;
+      }
+
+      const activeMesIdx = selMesIdx.length ? selMesIdx : [0,1,2,3,4,5,6,7,8,9,10,11];
+      const activeConts = selCont.length ? selCont : ALL_CONTS;
+
+      // Texto de estado de filtros
+      const prodTxt = activeProds.length === 3 ? 'Todos los productos' : activeProds.map(p => PBI_PRODS[p].short).join(' + ');
+      const mesTxt = activeMesIdx.length === 12 ? '12 meses' : `${activeMesIdx.length} mes(es)`;
+      document.getElementById('pbiFilterStatus').textContent = `Filtro activo: ${prodTxt} · ${mesTxt}`;
+      document.getElementById('pbiBadgeBar').textContent = mesTxt;
+
+      // 1. Cálculos Mensuales y KPIs
+      let totUds = 0, totIng = 0, totGas = 0, totNet = 0;
+      const barLabels = [], barIng = [], barGas = [], barNet = [];
+      let rowsHtml = '';
+
+      activeMesIdx.forEach(mIdx => {
+        let mIng = 0, mGas = 0, mNet = 0, mUds = 0;
+        activeProds.forEach(p => {
+          const [u, ing, gas, net] = PBI_PRODS[p].monthly[mIdx];
+          mUds += u; mIng += ing; mGas += gas; mNet += net;
+        });
+        totUds += mUds; totIng += mIng; totGas += mGas; totNet += mNet;
+        barLabels.push(PBI_MESES[mIdx]);
+        barIng.push(+mIng.toFixed(2));
+        barGas.push(+mGas.toFixed(2));
+        barNet.push(+mNet.toFixed(2));
+        const mMarg = mIng > 0 ? (mNet / mIng * 100) : 0;
+        rowsHtml += `<tr><td><strong>${PBI_MESES[mIdx]}</strong></td><td>${pbiFmtUSD(mIng)}</td><td>${pbiFmtUSD(mGas)}</td><td>${pbiFmtUSD(mNet)}</td><td>${mMarg.toFixed(2)}%</td></tr>`;
+      });
+
+      const totMarg = totIng > 0 ? (totNet / totIng * 100) : 0;
+      rowsHtml += `<tr class="highlight-row"><td>Total</td><td>${pbiFmtUSD(totIng)}</td><td>${pbiFmtUSD(totGas)}</td><td>${pbiFmtUSD(totNet)}</td><td>${totMarg.toFixed(2)}%</td></tr>`;
+      document.getElementById('pbiTableMensual').innerHTML = rowsHtml;
+
+      document.getElementById('pbiKpiIngresos').textContent = pbiFmtUSD(totIng);
+      document.getElementById('pbiKpiUds').textContent = `${totUds.toLocaleString('en-US')} unidades`;
+      document.getElementById('pbiKpiGastos').textContent = pbiFmtUSD(totGas);
+      document.getElementById('pbiKpiNeto').textContent = pbiFmtUSD(totNet);
+      document.getElementById('pbiKpiMargen').textContent = totMarg.toFixed(2) + '%';
+
+      pbiGauge.data.datasets[0].data = [totMarg, Math.max(0, 100 - totMarg)];
+      pbiGauge.update();
+
+      pbiBarChart.data.labels = barLabels;
+      pbiBarChart.data.datasets[0].data = barIng;
+      pbiBarChart.data.datasets[1].data = barGas;
+      pbiBarChart.data.datasets[2].data = barNet;
+      pbiBarChart.update();
+
+      // 2. Gráfica Continental (Unidades + Línea Cuota % promedio)
+      const contDatasets = activeProds.map(p => ({
+        type: 'bar',
+        label: PBI_PRODS[p].short,
+        data: activeConts.map(c => PBI_PRODS[p].cont[c][0]),
+        backgroundColor: PBI_PRODS[p].color,
+        borderRadius: 4,
+        yAxisID: 'y'
+      }));
+      contDatasets.push({
+        type: 'line',
+        label: 'Cuota % Prom.',
+        data: activeConts.map(c => {
+          const avg = activeProds.reduce((acc, p) => acc + PBI_PRODS[p].cont[c][1], 0) / activeProds.length;
+          return +avg.toFixed(1);
+        }),
+        borderColor: '#B76E79',
+        backgroundColor: '#B76E79',
+        borderWidth: 2.5,
+        tension: 0.25,
+        pointRadius: 3.5,
+        yAxisID: 'y1'
+      });
+      pbiContChart.data.labels = activeConts;
+      pbiContChart.data.datasets = contDatasets;
+      pbiContChart.update();
+
+      // 3. Tendencia Semanal CO (53 Semanas)
+      pbiTrendsChart.data.datasets = activeProds.map(p => ({
+        label: PBI_PRODS[p].short,
+        data: PBI_PRODS[p].trends,
+        borderColor: PBI_PRODS[p].color,
+        borderWidth: 2,
+        pointRadius: 0,
+        tension: 0.2
+      }));
+      pbiTrendsChart.update();
+
+      // 4. Tabla Ranking Top 3 (interactiva al hacer clic)
+      let rankHtml = '';
+      let rankTotIng = 0, rankTotNet = 0;
+      ['P1','P2','P3'].forEach(p => {
+        let pIng = 0, pNet = 0;
+        activeMesIdx.forEach(mIdx => { pIng += PBI_PRODS[p].monthly[mIdx][1]; pNet += PBI_PRODS[p].monthly[mIdx][3]; });
+        const isSelected = activeProds.includes(p);
+        if (isSelected) { rankTotIng += pIng; rankTotNet += pNet; }
+        const pMarg = pIng > 0 ? (pNet / pIng * 100) : 0;
+        rankHtml += `<tr class="pbi-rank-row ${isSelected && activeProds.length < 3 ? 'selected-prod' : ''}" style="${!isSelected ? 'opacity:0.42;' : ''}" onclick="pbiQuickProd('${p}')">
+          <td>${PBI_PRODS[p].short}</td>
+          <td>${pbiFmtUSD(pIng)}</td>
+          <td><strong>${pMarg.toFixed(1)}%</strong></td>
+        </tr>`;
+      });
+      const rMarg = rankTotIng > 0 ? (rankTotNet / rankTotIng * 100) : 0;
+      rankHtml += `<tr class="highlight-row"><td>Total Filtro</td><td>${pbiFmtUSD(rankTotIng)}</td><td>${rMarg.toFixed(2)}%</td></tr>`;
+      document.getElementById('pbiTableRanking').innerHTML = rankHtml;
+
+      // 5. Mapa Interactivo de Departamentos de Colombia (Plotly)
+      const deptoAgg = {};
+      activeProds.forEach(p => {
+        Object.entries(PBI_PRODS[p].deptos).forEach(([d, val]) => {
+          if (!deptoAgg[d]) deptoAgg[d] = [];
+          deptoAgg[d].push(`${PBI_PRODS[p].short}: ${val}`);
+        });
+      });
+      const lats = [], lons = [], sizes = [], colors = [], texts = [];
+      Object.keys(deptoAgg).forEach(d => {
+        if (!CO_COORDS[d]) return;
+        const vals = activeProds.map(p => PBI_PRODS[p].deptos[d] || 0).filter(v => v > 0);
+        const avg = vals.reduce((a,b) => a + b, 0) / vals.length;
+        lats.push(CO_COORDS[d][0]);
+        lons.push(CO_COORDS[d][1]);
+        sizes.push(Math.max(9, avg * 0.24));
+        colors.push(avg);
+        texts.push(`<b>${d}</b><br>Índice Prom: ${avg.toFixed(0)}<br>${deptoAgg[d].join('<br>')}`);
+      });
+
+      Plotly.react('pbiMapColombia', [{
+        type: 'scattergeo',
+        lat: lats,
+        lon: lons,
+        text: texts,
+        hoverinfo: 'text',
+        marker: {
+          size: sizes,
+          color: colors,
+          colorscale: [[0,'#F472B6'],[0.5,'#9333EA'],[1,'#3B0764']],
+          cmin: 20, cmax: 100,
+          line: { color: '#FFFFFF', width: 1.2 },
+          opacity: 0.9
+        }
+      }], {
+        margin: { t: 4, b: 4, l: 4, r: 4 },
+        geo: {
+          scope: 'south america',
+          center: { lat: 4.8, lon: -74.0 },
+          projection: { scale: 4.6 },
+          showland: true, landcolor: '#FDF2F8',
+          showcountries: true, countrycolor: '#C084FC',
+          showocean: true, oceancolor: '#EEF2FF',
+          bgcolor: 'rgba(0,0,0,0)'
+        },
+        paper_bgcolor: 'rgba(0,0,0,0)'
+      }, { responsive: true, displayModeBar: false });
+    }
+
+    function pbiClearSlicer(type) {
+      document.querySelectorAll(`#slicer-${type} input`).forEach(i => i.checked = false);
+      updatePowerBI();
+    }
+
+    function pbiQuickProd(prodKey) {
+      const inputs = [...document.querySelectorAll('#slicer-prod input')];
+      const alreadyOnlyThis = inputs.every(i => (i.value === prodKey ? i.checked : !i.checked));
+      inputs.forEach(i => i.checked = alreadyOnlyThis ? false : (i.value === prodKey));
+      document.querySelectorAll('#slicer-term input').forEach(i => i.checked = false);
+      updatePowerBI();
+    }
+
+    document.querySelectorAll('#pbiApp .pbi-slicer input').forEach(inp => {
+      inp.addEventListener('change', updatePowerBI);
+    });
+
+    document.getElementById('pbiResetAll').addEventListener('click', () => {
+      document.querySelectorAll('#pbiApp .pbi-slicer input').forEach(i => i.checked = false);
+      updatePowerBI();
+    });
+
+    updatePowerBI();
+
+    // =========================================================================
+    // SIMULADOR SÚPER INTERACTIVO CON SLIDERS, PESOS Y GRÁFICA EN VIVO
+    // =========================================================================
+    const DEFAULTS = {
+      a: { name: 'Producto A · Fuente Mascotas 304', slope: 9.98, wmape: 199.5, cost: 13.5 },
+      b: { name: 'Producto B · Lonchera Eléctrica Dual', slope: -2.39, wmape: 120.9, cost: 14.5 },
+      c: { name: 'Producto C · Corrector Postura Sensor', slope: -0.47, wmape: 18.6, cost: 6.5 }
+    };
+
+    const PRESETS = {
+      balanceado: [45, 35, 20],
+      conservador: [60, 30, 10],
+      crecimiento: [20, 20, 60]
+    };
+
+    const simChart = new Chart(document.getElementById('chart-sim-live'), {
+      type: 'bar',
+      data: {
+        labels: ['Producto A · Fuente 304', 'Producto B · Lonchera Dual', 'Producto C · Corrector Sensor'],
+        datasets: [
+          { label: 'Aporte Estabilidad (WMAPE)', data: [0,0,0], backgroundColor: '#7E22CE', borderRadius: 4 },
+          { label: 'Aporte Capital (Costo)', data: [0,0,0], backgroundColor: '#EC4899', borderRadius: 4 },
+          { label: 'Aporte Tendencia (Pendiente)', data: [0,0,0], backgroundColor: '#F59E0B', borderRadius: 4 }
+        ]
+      },
+      options: {
+        responsive: true, maintainAspectRatio: false,
+        scales: { x: { stacked: true }, y: { stacked: true, min: 0, max: 105, title: { display: true, text: 'Puntaje Simulado (0–100)' } } },
+        plugins: { legend: { position: 'bottom' } }
+      }
+    });
+
+    function runSim() {
+      const rw = parseFloat(document.getElementById('w-wmape').value);
+      const rc = parseFloat(document.getElementById('w-cost').value);
+      const rs = parseFloat(document.getElementById('w-slope').value);
+      const sumW = Math.max(1, rw + rc + rs);
+      const ww = rw / sumW, wc = rc / sumW, ws = rs / sumW;
+
+      document.getElementById('lbl-w-wmape').textContent = Math.round(ww * 100) + '%';
+      document.getElementById('lbl-w-cost').textContent = Math.round(wc * 100) + '%';
+      document.getElementById('lbl-w-slope').textContent = Math.round(ws * 100) + '%';
+
+      const items = ['a','b','c'].map(k => ({
+        key: k, name: DEFAULTS[k].name,
+        slope: parseFloat(document.getElementById(`slope-${k}`).value) || 0,
+        wmape: Math.max(0.5, parseFloat(document.getElementById(`wmape-${k}`).value) || 0.5),
+        cost: Math.max(0.5, parseFloat(document.getElementById(`cost-${k}`).value) || 0.5)
+      }));
+
+      const minW = Math.min(...items.map(x => x.wmape));
+      const minC = Math.min(...items.map(x => x.cost));
+      const minS = Math.min(...items.map(x => x.slope));
+      const maxS = Math.max(...items.map(x => x.slope));
+
+      items.forEach(it => {
+        it.pW = +(ww * (minW / it.wmape) * 100).toFixed(1);
+        it.pC = +(wc * (minC / it.cost) * 100).toFixed(1);
+        it.pS = +(ws * (maxS === minS ? 100 : ((it.slope - minS) / (maxS - minS)) * 100)).toFixed(1);
+        it.total = +(it.pW + it.pC + it.pS).toFixed(1);
+      });
+
+      const sorted = [...items].sort((x, y) => y.total - x.total);
+      const win = sorted[0];
+
+      items.forEach(it => {
+        document.getElementById(`score-${it.key}`).textContent = it.total.toFixed(1) + ' / 100';
+        document.getElementById(`sim-card-${it.key}`).classList.toggle('is-winner', it.key === win.key);
+      });
+
+      simChart.data.datasets[0].data = items.map(i => i.pW);
+      simChart.data.datasets[1].data = items.map(i => i.pC);
+      simChart.data.datasets[2].data = items.map(i => i.pS);
+      simChart.update();
+
+      document.getElementById('simWinnerTitle').textContent = `★ PRODUCTO GANADOR: ${win.name}`;
+      document.getElementById('simWinnerDesc').textContent =
+        `WMAPE ${win.wmape.toFixed(1)}% · Costo $${win.cost.toFixed(2)} USD · Pendiente ${win.slope >= 0 ? '+' : ''}${win.slope.toFixed(2)}%. 2° lugar: ${sorted[1].name} (${sorted[1].total.toFixed(1)} pts).`;
+      document.getElementById('simWinnerBadge').textContent = `Score: ${win.total.toFixed(1)} / 100`;
+    }
+
+    // Sincronizar inputs numéricos <-> sliders
+    ['a','b','c'].forEach(k => {
+      ['slope','wmape','cost'].forEach(f => {
+        const num = document.getElementById(`${f}-${k}`);
+        const rng = document.getElementById(`r-${f}-${k}`);
+        num.addEventListener('input', () => { rng.value = num.value; runSim(); });
+        rng.addEventListener('input', () => { num.value = rng.value; runSim(); });
+      });
+    });
+
+    ['w-wmape','w-cost','w-slope'].forEach(id => {
+      document.getElementById(id).addEventListener('input', () => {
+        document.querySelectorAll('.preset-btn[data-preset]').forEach(b => b.classList.remove('active'));
+        runSim();
+      });
+    });
+
+    document.querySelectorAll('.preset-btn[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.preset-btn[data-preset]').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const [w, c, s] = PRESETS[btn.dataset.preset];
+        document.getElementById('w-wmape').value = w;
+        document.getElementById('w-cost').value = c;
+        document.getElementById('w-slope').value = s;
+        runSim();
+      });
+    });
+
+    document.getElementById('btnResetSim').addEventListener('click', () => {
+      ['a','b','c'].forEach(k => {
+        ['slope','wmape','cost'].forEach(f => {
+          document.getElementById(`${f}-${k}`).value = DEFAULTS[k][f];
+          document.getElementById(`r-${f}-${k}`).value = DEFAULTS[k][f];
+        });
+      });
+      document.getElementById('w-wmape').value = 45;
+      document.getElementById('w-cost').value = 35;
+      document.getElementById('w-slope').value = 20;
+      document.querySelectorAll('.preset-btn[data-preset]').forEach(b => b.classList.toggle('active', b.dataset.preset === 'balanceado'));
+      runSim();
+    });
+
+    runSim();
+
+    // =========================================================================
+    // TABS (con redimensionamiento automático para mapas Plotly)
+    // =========================================================================
+    document.querySelectorAll('.tabs-bar').forEach(bar => {
+      const group = bar.dataset.tabGroup;
+      const btns = bar.querySelectorAll('.tab-btn');
+      btns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          btns.forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          document.querySelectorAll(`.tab-panel[data-group="${group}"]`).forEach(panel => {
+            const isTarget = panel.id === btn.dataset.target;
+            panel.classList.toggle('active', isTarget);
+            if (isTarget) {
+              panel.querySelectorAll('[id^="map-ww-"]').forEach(m => Plotly.Plots.resize(m));
+            }
+          });
+        });
+      });
+    });
+
+    // =========================================================================
+    // SCROLLSPY & MÓVIL
+    // =========================================================================
+    const sections = document.querySelectorAll('.section-block[id]');
+    const navLinks = document.querySelectorAll('.nav-link');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          const id = e.target.getAttribute('id');
+          navLinks.forEach(l => l.classList.toggle('active', l.getAttribute('href') === `#${id}`));
+        }
+      });
+    }, { rootMargin: '-18% 0px -65% 0px', threshold: 0.05 });
+    sections.forEach(s => obs.observe(s));
+
+    const sidebar = document.getElementById('sidebar');
+    document.getElementById('mobileToggle').addEventListener('click', () => sidebar.classList.toggle('open'));
+    navLinks.forEach(l => l.addEventListener('click', () => sidebar.classList.remove('open')));
+  </script>
+</body>
+</html>
